@@ -4,17 +4,13 @@
  * Pure: never mutates the state passed in; unchanged parts are shared by reference.
  */
 
-import type { Rng, Seat } from "../../shared/game";
+import type { Rng } from "../../shared/game";
 import type { LowFourState } from "./types";
 import { shuffle } from "./deck";
+import { passTurn } from "./round-end";
 
 /** Fixed message on purpose: an error must never carry state or card values. */
 const ILLEGAL = "Illegal action";
-
-/** The seat that plays after the current turn player, wrapping round the table. */
-function nextSeat(state: LowFourState): Seat {
-  return (state.turn + 1) % state.players.length;
-}
 
 /** The turn player takes the top of the draw pile into `held`. If that emptied it, the discards under the top one are shuffled into a new draw pile. */
 export function drawCard(state: LowFourState, rng: Rng): LowFourState {
@@ -59,7 +55,7 @@ export function takeDiscard(state: LowFourState): LowFourState {
   };
 }
 
-/** The held card goes to `cardIndex` of the turn player's hand, the card that was there onto the discard pile, and the turn passes. */
+/** The held card goes to `cardIndex` of the turn player's hand, the card that was there onto the discard pile, and the turn passes (into the reveal if that was the last final turn). */
 export function swapHeld(state: LowFourState, cardIndex: number): LowFourState {
   const held = state.held;
   const player = state.players[state.turn];
@@ -80,11 +76,11 @@ export function swapHeld(state: LowFourState, cardIndex: number): LowFourState {
     discardPile: [...state.discardPile, replaced],
     held: null,
     lastMove: { type: "swapped", seat, cardIndex, from: held.from },
-    turn: nextSeat(state),
+    ...passTurn(state),
   };
 }
 
-/** The held card goes onto the discard pile and the turn passes. */
+/** The held card goes onto the discard pile and the turn passes (into the reveal if that was the last final turn). */
 export function discardHeld(state: LowFourState): LowFourState {
   const held = state.held;
   if (held === null || held.from !== "draw") throw new Error(ILLEGAL);
@@ -94,6 +90,6 @@ export function discardHeld(state: LowFourState): LowFourState {
     discardPile: [...state.discardPile, held.card],
     held: null,
     lastMove: { type: "discarded", seat: state.turn },
-    turn: nextSeat(state),
+    ...passTurn(state),
   };
 }

@@ -16,8 +16,11 @@ export type LowFourCard = number;
 /** The special ability printed on some cards: 7 and 8 peek, 9 and 10 spy, 11 and 12 swap. */
 export type LowFourAbility = "peek" | "spy" | "swap";
 
-/** "peeking": everyone looks at two of their own cards. "playing": turns are taken. */
-export type LowFourPhase = "peeking" | "playing";
+/**
+ * "peeking": everyone looks at two of their own cards. "playing": turns are taken, the final
+ * turns after a knock included. "reveal": the round is over and every hand lies face up.
+ */
+export type LowFourPhase = "peeking" | "playing" | "reveal";
 
 /** Full server-side state of one player. Never sent to any client. */
 export type LowFourPlayerState = {
@@ -43,11 +46,13 @@ export type LowFourState = {
   drawPile: LowFourCard[];
   /** Face-up discard pile. The LAST element is the top. */
   discardPile: LowFourCard[];
-  /** Who takes the first turn once the peek ends, then whose turn it is. Views show it as null until the phase is "playing". */
+  /** Who takes the first turn once the peek ends, then whose turn it is. Views show it as null unless the phase is "playing". */
   turn: Seat;
+  /** The player who knocked this round, or null while nobody has. Kept through the reveal. */
+  knocker: Seat | null;
   /**
    * The card the turn player (`turn`) has taken this turn and not yet swapped in or discarded;
-   * null while they hold nothing. Always null during the first peek. While held, the card is in
+   * null while they hold nothing. Always null during the first peek and the reveal. While held, the card is in
    * neither pile and in no hand.
    */
   held: LowFourHeldCard | null;

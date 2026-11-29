@@ -1,0 +1,12 @@
+/* Host screen, ending a round: the marker under the hand of the player who knocked. */
+
+.table-hand-knocked {
+  display: inline-block;
+  padding: 0.1em 0.5em;
+  border-radius: 0.3em;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}

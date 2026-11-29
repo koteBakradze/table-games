@@ -7,6 +7,7 @@ import type { Rng, Seat } from "../../shared/game";
 import type { LowFourAction, LowFourPlayerState, LowFourState } from "./types";
 import { legalActions } from "./rules";
 import { discardHeld, drawCard, swapHeld, takeDiscard } from "./turn";
+import { knock } from "./round-end";
 
 /** Fixed message on purpose: an error must never carry state or card values. */
 const ILLEGAL = "Illegal action";
@@ -52,6 +53,8 @@ export function apply(state: LowFourState, seat: Seat, action: LowFourAction, rn
       return swapHeld(state, action.cardIndex);
     case "discard":
       return discardHeld(state);
+    case "knock":
+      return knock(state);
     default: {
       const unreachable: never = action;
       void unreachable;

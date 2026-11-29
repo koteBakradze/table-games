@@ -27,7 +27,12 @@ export type LowFourAction =
    */
   | { type: "swap"; cardIndex: number }
   /** Put the card you hold face up on the discard pile and end your turn. Legal only while the card you hold came from the draw pile. */
-  | { type: "discard" };
+  | { type: "discard" }
+  /**
+   * End the round instead of taking a card; it is your whole turn. Every other player then gets one
+   * final turn. Legal on your turn while you hold nothing and nobody has knocked this round.
+   */
+  | { type: "knock" };
 
 /**
  * One turn move as everyone at the table saw it happen. Public: it is sent to the big screen.
@@ -45,4 +50,6 @@ export type LowFourMove =
    */
   | { type: "swapped"; seat: Seat; cardIndex: number; from: LowFourPile }
   /** `seat` put the card they had drawn face up on the discard pile; it is now its top. */
-  | { type: "discarded"; seat: Seat };
+  | { type: "discarded"; seat: Seat }
+  /** `seat` knocked: the round ends once every other player has had one more turn. */
+  | { type: "knocked"; seat: Seat };

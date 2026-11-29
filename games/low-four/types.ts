@@ -11,13 +11,16 @@
  * - `./state-types`: the cards and the full server-side state (the state is never sent to a client).
  * - `./view-types`: what the big screen and each phone are sent.
  *
- * Hidden information rule: a card value reaches a client in exactly three places:
+ * Hidden information rule: a card value reaches a client in exactly four places:
  * `LowFourPlayerView.hand` (that player's own cards, only while they are peeking at
  * them), `LowFourPlayerView.held` (the card that player has taken this turn, sent to
- * that player alone) and `discardTop` (public). Nothing else in a view holds a card
+ * that player alone), `discardTop` (public) and the reveal. The reveal is the phase a
+ * round ends in, and only in that phase `LowFourHostView.revealedHands` holds every
+ * hand (public) and `LowFourPlayerView.revealedHand` holds that player's own hand; a
+ * phone is never sent another player's hand. Nothing else in a view holds a card
  * value: `LowFourMove` and `LowFourHostView.holding` hold none. A later milestone that
- * adds another place (a spy ability, a round-end reveal) must add it as an explicit,
- * documented field rather than widening an existing one.
+ * adds another place (a spy ability) must add it as an explicit, documented field
+ * rather than widening an existing one.
  */
 
 export type * from "./action-types";

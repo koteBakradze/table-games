@@ -36,17 +36,24 @@ export type LowFourPublicPlayer = {
   score: number;
 };
 
-/** What the shared big screen shows. Contains no hand values at all. */
+/** What the shared big screen shows. It holds hand values only in the reveal, in `revealedHands`. */
 export type LowFourHostView = {
   phase: LowFourPhase;
-  /** Whose turn it is, or null while nobody has a turn (during the first peek). */
+  /** Whose turn it is, or null while nobody has a turn (during the first peek and the reveal). */
   turn: Seat | null;
+  /** The player who knocked this round, from the knock through the reveal; null before a knock. */
+  knocker: Seat | null;
   /** Number of cards left in the draw pile. */
   drawCount: number;
   /** Top of the discard pile, or null if it is empty. */
   discardTop: LowFourCardFace | null;
   /** Indexed by seat. */
   players: LowFourPublicPlayer[];
+  /**
+   * Every player's hand face up, indexed by seat and then by position. Present in the reveal
+   * only; null in every other phase. The one place a hand's values reach the big screen.
+   */
+  revealedHands: LowFourCardFace[][] | null;
   /**
    * Which pile the turn player's held card came from, or null while they hold nothing. Never the
    * card: the big screen shows a held card face down, also when it came from the discard pile.
@@ -56,14 +63,15 @@ export type LowFourHostView = {
   lastMove: LowFourMove | null;
 };
 
-/** What one player's phone shows. It holds no other player's card values. */
+/** What one player's phone shows. It never holds another player's card values, also not in the reveal. */
 export type LowFourPlayerView = {
   phase: LowFourPhase;
   /** The seat this view belongs to. */
   seat: Seat;
   /**
    * This player's OWN cards in position order. A face appears only while the player is looking
-   * at that card (during the first peek, before pressing Done); otherwise null.
+   * at that card (during the first peek, before pressing Done); otherwise null, in the reveal
+   * too: the revealed cards are in `revealedHand`.
    * A card swapped in during a turn is null here like any other: its holder saw it as `held`
    * and has to remember it, and never sees the card it replaced except as `discardTop`.
    */
@@ -72,12 +80,19 @@ export type LowFourPlayerView = {
   peeksLeft: number;
   /** True once this player pressed Done in the first peek. Always equal to `players[seat].donePeeking`. */
   donePeeking: boolean;
-  /** Whose turn it is, or null while nobody has a turn (during the first peek). */
+  /** Whose turn it is, or null while nobody has a turn (during the first peek and the reveal). */
   turn: Seat | null;
+  /** The player who knocked this round, from the knock through the reveal; null before a knock. */
+  knocker: Seat | null;
   /** Number of cards left in the draw pile. */
   drawCount: number;
   /** Top of the discard pile, or null if it is empty. */
   discardTop: LowFourCardFace | null;
+  /**
+   * This player's OWN hand face up, in position order. Present in the reveal only; null in every
+   * other phase. Hands are compared on the big screen: no phone is sent another player's hand.
+   */
+  revealedHand: LowFourCardFace[] | null;
   /** Public information about every player, indexed by seat. */
   players: LowFourPublicPlayer[];
   /**

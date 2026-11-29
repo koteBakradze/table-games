@@ -1,16 +1,11 @@
-import type { Seat } from "../shared/game";
 import type { LobbyPlayer } from "../shared/messages";
 import type { LowFourHostView } from "../games/low-four/types";
 import { Card } from "./Card";
+import { Hands } from "./Hands";
 import { MoveLine } from "./MoveLine";
 import { Scores } from "./Scores";
 import type { ScoreRow } from "./Scores";
-
-/** The name shown for a seat: the lobby player's name, or a numbered fallback when there is none. */
-function nameOf(players: LobbyPlayer[], seat: Seat): string {
-  const player = players.find((p) => p.seat === seat);
-  return player === undefined ? `Player ${seat + 1}` : player.name;
-}
+import { nameOf } from "./names";
 
 /** The outline shown where a pile has no cards. */
 function EmptyPile() {
@@ -20,9 +15,10 @@ function EmptyPile() {
 /**
  * The big shared screen once a Low Four game has started: the draw and discard
  * piles, the Held slot (whether the turn player is holding a card, always face
- * down), the last move in words, every player's hand face down, who is still
- * peeking, and the scores.
- * The only card value it ever shows is the top of the discard pile.
+ * down), the last move in words, every player's hand, who is still peeking, who
+ * knocked, and the scores.
+ * The only card values it ever shows are the top of the discard pile and, in the
+ * reveal, the hands.
  */
 export function Table(props: {
   /** The public table view from the server. */
@@ -33,11 +29,14 @@ export function Table(props: {
   const { view, players } = props;
   const peeking = view.phase === "peeking";
 
-  const status = peeking
-    ? "Look at two of your cards"
-    : view.turn !== null
-      ? `${nameOf(players, view.turn)}'s turn`
-      : "Low Four";
+  // After a knock the heading itself is the final-turns notice, so no line is added to the table.
+  const turnWords =
+    view.turn === null
+      ? "Low Four"
+      : view.knocker === null
+        ? `${nameOf(players, view.turn)}'s turn`
+        : `Final turns: ${nameOf(players, view.turn)}'s turn`;
+  const status = peeking ? "Look at two of your cards" : view.phase === "reveal" ? "Round over" : turnWords;
 
   const rows: ScoreRow[] = view.players.map((hand) => ({
     seat: hand.seat,
@@ -74,34 +73,7 @@ export function Table(props: {
         </div>
       </section>
 
-      <section className="table-hands" aria-label="Hands">
-        {view.players.map((hand) => {
-          const away = players.some((p) => p.seat === hand.seat && !p.connected);
-          return (
-            <div
-              key={hand.seat}
-              className={view.turn === hand.seat ? "table-hand table-hand-turn" : "table-hand"}
-            >
-              <h2 className="table-hand-name">
-                {nameOf(players, hand.seat)}
-                {away ? " (away)" : null}
-              </h2>
-              <div className="table-hand-cards">
-                {Array.from({ length: hand.cardCount }, (_, index) => (
-                  <Card key={index} face={null} />
-                ))}
-              </div>
-              {peeking ? (
-                hand.donePeeking ? (
-                  <p className="table-hand-status table-hand-ready">Ready</p>
-                ) : (
-                  <p className="table-hand-status">Peeking…</p>
-                )
-              ) : null}
-            </div>
-          );
-        })}
-      </section>
+      <Hands view={view} players={players} />
 
       <Scores rows={rows} turn={view.turn} />
     </main>
