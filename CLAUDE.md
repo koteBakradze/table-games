@@ -64,3 +64,17 @@ Accounts or login, matchmaking, bots, licensed art, cloud deployment, working ar
 ## Task board
 
 `docs/TASKS.md` has one line per task: id, file path, one-sentence acceptance check, wave, status. Nothing is built until the board is approved by the builder.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live in GitHub Issues on `koteBakradze/table-games`, through the `gh` CLI. `docs/TASKS.md` stays the wave board for one-file build tasks. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default labels, unchanged: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` at the repo root and ADRs in `docs/adr/`, both created only when needed. See `docs/agents/domain.md`.
