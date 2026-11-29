@@ -1,6 +1,8 @@
 # Table Games: Conventions
 
-An AirConsole-style board game platform. One big host screen shows the table; players scan a QR code and their phone becomes a minimal private controller. Everything runs locally on one laptop over the same Wi-Fi. The first game is Low Four, the builder's own card game in the traditional Golf and Cambio family. Full background is in `docs/SPEC.md`; where the "Grill Session Answers" section disagrees with earlier sections, the grill answers win.
+An AirConsole-style board game platform. One big host screen shows the table; players scan a QR code and their phone becomes a minimal private controller. Everything runs locally on one laptop over the same Wi-Fi. The first game is Low Four, the builder's own card game in the traditional Golf and Cambio family. Later games must also be the builder's own designs or traditional games, never a copy of a published one.
+
+Low Four in short: four face-down cards each, two peeked at the start, then on each turn draw or take the discard and swap it in or discard it. Memory is the game: cards stay face down. Built so far: the lobby, the deal, the first peek, and turns. Still to come, each tracked as a GitHub issue: card abilities, then ending the round and scoring.
 
 ## Stack
 
@@ -20,7 +22,10 @@ Each folder has one job. Each file does one thing.
 | `controller/` | The phone React app: joining, the small hand of cards, the enlarged card picker, action buttons. |
 | `shared/` | The typed messages and the game module interface. Every other folder imports from here. |
 | `games/low-four/` | Low Four only: deck, setup, rules and legal actions, turn actions, card abilities, scoring, per-player view. |
-| `docs/` | `SPEC.md`, the `TASKS.md` board, and `NOTES.md` (handoff notes between sessions). |
+| `docs/agents/` | Configuration the engineering skills read: issue tracker, triage labels, domain docs. |
+| `docs/adr/` | Architecture decision records, added when a hard-to-reverse decision is made. |
+
+The domain vocabulary lives in `GLOSSARY.md` at the repo root, once a grilling session has created it.
 
 Adding a game means adding one folder under `games/`. `shared/` never names a specific game, and `server/` names one only in the registry file `server/games.ts`.
 
@@ -28,13 +33,15 @@ Build setup: Bun only. The Bun server bundles and serves both React apps itself.
 
 ## Working rules
 
-1. **One task, one file, one owner.** A worker writes exactly the one file named in its brief. Two workers never edit the same file. If a worker thinks another file needs changing, it says so in its report and does not touch it.
-2. **Contracts first, then frozen.** `shared/` holds the message types and the game module interface. Once a wave has built against them, they change only through a new task on the board, never as a side effect of another task.
-3. **Small files.** If a file is growing past roughly 150 lines, that is a sign the task should have been two tasks. Report it rather than pushing on.
-4. **Build behaviour test-first.** Use Bun's built-in runner (`bun test`); add no other test framework. A test file sits next to the file it covers as `<name>.test.ts`. Start with the pure game modules under `games/`, then the server's room and view logic. Screens are still checked by hand in the browser. Acceptance checks are: passing tests, a clean type check, and the server booting.
-5. **Waves.** Tasks in the same wave run in parallel. A wave starts only after the previous wave's checks pass.
-6. **Failures go back to the orchestrator**, which writes a sharper brief and retries. Workers do not wander outside their brief to fix things.
-7. **The orchestrator does not write feature code.** It plans, briefs, delegates, and keeps `docs/TASKS.md` current.
+Work follows the Matt Pocock skills flow. Specs and tickets live in GitHub Issues, not in files in this repo.
+
+1. **Idea to tickets.** A new feature starts with `/grill-with-docs`, which settles the open decisions and records terms in `GLOSSARY.md` and hard-to-reverse decisions in `docs/adr/`. Then `/to-spec` and `/to-tickets` in the same session.
+2. **Build one ticket at a time** with `/implement`, in a fresh session per ticket. Small work that needs no spec can be implemented directly.
+3. **Build behaviour test-first.** Use Bun's built-in runner (`bun test`); add no other test framework. A test file sits next to the file it covers as `<name>.test.ts`. The pure game modules under `games/` and the server's room and view logic are tested; screens are checked by hand in the browser. Acceptance checks are: passing tests, a clean type check, and the server booting.
+4. **Review before done.** Finished work gets `/code-review` against these conventions and the ticket.
+5. **Contracts change on purpose.** `shared/` holds the message types and the game module interface. They change only through a ticket written for that change, never as a side effect of another ticket.
+6. **Small files.** Each file does one thing. A file growing past roughly 150 lines is a sign it should be split; say so rather than pushing on.
+7. **Leftovers become issues.** Anything found and not fixed (a bug, an unchecked case, an open decision) is filed as a GitHub issue, not kept in a notes file.
 
 ## Code conventions
 
@@ -58,19 +65,21 @@ Accounts or login, matchmaking, bots, licensed art, cloud deployment, working ar
 - Run the tests: `bun test` (one file: `bun test games/low-four/turn.test.ts`)
 - Start the server: `bun run dev`, then open http://localhost:3000 for the host screen. Restart it by hand after changing a server file; the pages reload themselves.
 
-## Frozen contracts
+## Contracts
 
-`shared/game.ts` and `shared/messages.ts` are frozen as of wave 1. Read their doc comments before writing anything that sends, receives, or handles a message or implements a game: the comments state behaviour the types cannot enforce (who receives what and when, what each error code means, what a game module must guarantee).
+`shared/game.ts` and `shared/messages.ts` are the contracts. Read their doc comments before writing anything that sends, receives, or handles a message or implements a game: the comments state behaviour the types cannot enforce (who receives what and when, what each error code means, what a game module must guarantee).
 
-## Task board
+## Checking by hand
 
-`docs/TASKS.md` has one line per task: id, file path, one-sentence acceptance check, wave, status. Nothing is built until the board is approved by the builder.
+- To act as several players in one browser, open the controller on different origins, since each has its own stored token: `localhost`, `127.0.0.1`, `a.localhost`, `b.localhost`, and the laptop's Wi-Fi address (printed in the server's first lines of output).
+- `.claude/launch.json` starts the server in the Claude browser pane on port 3000. Stop it before starting the server another way, or the port is taken.
+- Phone sizes worth checking: 375x812, 375x550 (browser bars showing) and 320x480. Big screen: 1280x720.
 
 ## Agent skills
 
 ### Issue tracker
 
-Issues and specs live in GitHub Issues on `koteBakradze/table-games`, through the `gh` CLI. `docs/TASKS.md` stays the wave board for one-file build tasks. See `docs/agents/issue-tracker.md`.
+Issues and specs live in GitHub Issues on `koteBakradze/table-games`, through the `gh` CLI. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
