@@ -1,0 +1,33 @@
+/* Host screen, a player's turn: the line that says what just happened, and the Held slot beside the piles. */
+
+/* The heading and the move line together are the grid item for the area "status". */
+.table-top {
+  grid-area: status;
+  min-width: 0;
+}
+
+/* Never less than one line high, so the table does not jump when the words come and go. */
+.table-move {
+  margin: 0.3rem 0 0;
+  font-size: 1.3rem;
+  line-height: 1.2;
+  min-height: 1.2em;
+  font-weight: 400;
+  text-align: center;
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+
+/* Compound selector on purpose: it beats .table-piles { gap: 1.5rem } whichever stylesheet loads first. */
+.table-piles.table-piles-three {
+  gap: 1.3rem; /* 3 x 3.8 + 2 x 1.3 = 14rem, the width of the scores box */
+}
+
+/* No card held: the same box as a card. Dotted, so it reads quieter than the dashes of an empty pile. */
+.held-none {
+  flex-shrink: 0;
+  width: 3.8rem;
+  height: 5.4rem;
+  border-radius: 0.45rem;
+  border: 2px dotted var(--muted);
+}

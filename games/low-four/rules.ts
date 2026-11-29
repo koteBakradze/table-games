@@ -1,0 +1,50 @@
+/**
+ * Which actions a player may take right now in Low Four.
+ *
+ * Pure: no I/O, no randomness, no mutation of the state.
+ */
+
+import type { Seat } from "../../shared/game";
+import type { LowFourAction, LowFourState } from "./types";
+import { PEEK_COUNT } from "./deck";
+
+/** Every action this seat may take right now. Empty if none. */
+export function legalActions(state: LowFourState, seat: Seat): LowFourAction[] {
+  const player = state.players[seat];
+  if (player === undefined) return [];
+
+  switch (state.phase) {
+    case "peeking": {
+      if (player.donePeeking) return [];
+      if (player.peeked.length >= PEEK_COUNT) return [{ type: "donePeeking" }];
+      // Only positions in this seat's own hand, in ascending order.
+      const actions: LowFourAction[] = [];
+      for (let i = 0; i < player.hand.length; i++) {
+        if (!player.peeked.includes(i)) actions.push({ type: "peek", cardIndex: i });
+      }
+      return actions;
+    }
+    case "playing": {
+      // Only the seat whose turn it is may act. Holding nothing: take the top of either pile
+      // that is not empty. Holding a card: swap it into any position of the own hand. A card
+      // from the draw pile may be discarded instead; a card from the discard pile may not.
+      if (seat !== state.turn) return [];
+      const held = state.held;
+      const actions: LowFourAction[] = [];
+      if (held === null) {
+        if (state.drawPile.length > 0) actions.push({ type: "draw" });
+        if (state.discardPile.length > 0) actions.push({ type: "takeDiscard" });
+        return actions;
+      }
+      for (let i = 0; i < player.hand.length; i++) {
+        actions.push({ type: "swap", cardIndex: i });
+      }
+      if (held.from === "draw") actions.push({ type: "discard" });
+      return actions;
+    }
+    default: {
+      const unreachable: never = state.phase;
+      return unreachable;
+    }
+  }
+}

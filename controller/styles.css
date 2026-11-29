@@ -1,0 +1,297 @@
+/* Phone controller stylesheet: portrait, one hand, thumb sized targets. */
+
+:root {
+  --bg: #14171c;
+  --surface: #1e242e;
+  --border: #6b7686;
+  --text: #f2efe6;
+  --muted: #a0a6b0;
+  --accent: #f2b53a;
+  --on-accent: #14171c;
+  --warning: #ff8a70;
+  --disabled-bg: #2a313c;
+  --disabled-text: #8a93a1;
+  --card-face: #f2efe6;
+  --card-ink: #14171c;
+  --card-back: #2b4a6f;
+  --card-back-line: #3b6191;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 18px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.4;
+  overflow-x: hidden;
+}
+
+.join,
+.peek,
+.hand {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  gap: 1rem;
+  width: 100%;
+  max-width: 28rem;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: calc(1.5rem + env(safe-area-inset-top)) calc(1.25rem + env(safe-area-inset-right))
+    calc(1.5rem + env(safe-area-inset-bottom)) calc(1.25rem + env(safe-area-inset-left));
+}
+
+.join-title {
+  margin: 0;
+  font-size: 2rem;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.join-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.join-label {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.join-name {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  font-size: 1.2rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 0.6rem;
+}
+
+.join-button,
+.peek-done {
+  width: 100%;
+  min-height: 3.25rem;
+  margin-top: 0.5rem;
+  padding: 0.5rem 1rem;
+  font: inherit;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--on-accent);
+  background: var(--accent);
+  border: 0;
+  border-radius: 0.6rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.join-button:disabled,
+.peek-done:disabled {
+  color: var(--disabled-text);
+  background: var(--disabled-bg);
+  cursor: not-allowed;
+}
+
+.join-name:focus-visible,
+.join-button:focus-visible,
+.peek-done:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.join-message {
+  margin: 0;
+  text-align: center;
+  color: var(--muted);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.join-seat {
+  margin: 0;
+  font-size: 1.7rem;
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.join-player {
+  margin: 0;
+  font-size: 1.6rem;
+  color: var(--accent);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.join-error {
+  margin: 0.5rem 0 0;
+  color: var(--warning);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* Game: cards, the peek screen and the hand screen */
+
+/* A card fills its grid cell and the grid decides its size. It is a <button> when
+   it can be tapped and a <div> otherwise, so the button look is reset here. */
+.card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0.15rem;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 3 / 4;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  font: inherit;
+  color: inherit;
+  text-align: center;
+  background: none;
+  border: 0;
+  border-radius: 0.5rem;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  /* On the <div> too: a quick second tap on a card that has just turned face up must not zoom the page. */
+  touch-action: manipulation;
+}
+
+.card-up {
+  color: var(--card-ink);
+  background: var(--card-face);
+}
+
+/* A face-down card has no children: the back is stripes inside a face-coloured border. */
+.card-down {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--card-back) 0,
+    var(--card-back) 7px,
+    var(--card-back-line) 7px,
+    var(--card-back-line) 9px
+  );
+  border: 4px solid var(--card-face);
+}
+
+.card-large {
+  border-radius: 0.9rem;
+}
+
+.card-value {
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.card-ability {
+  max-width: 100%;
+  font-size: 0.6rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.card-large .card-value {
+  font-size: 3.5rem;
+}
+
+.card-large .card-ability {
+  font-size: 1rem;
+}
+
+button.card {
+  cursor: pointer;
+}
+
+button.card:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+button.card:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* A shadow ring sits outside the box, so the card keeps its size. */
+.card-selected {
+  box-shadow: 0 0 0 4px var(--accent);
+}
+
+.peek-title {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.peek-hint {
+  margin: 0;
+  font-weight: 700;
+  color: var(--accent);
+  text-align: center;
+}
+
+/* The width is capped by the visible height so that on a short phone the cards
+   shrink and the whole screen, Done included, fits without scrolling down. */
+.peek-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  width: min(100%, 40vh);
+  width: min(100%, 40dvh);
+  margin: 0 auto;
+}
+
+/* The page gap already separates Done from the cards. */
+.peek-done {
+  margin-top: 0;
+}
+
+.hand-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.hand-message {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--muted);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.hand-message-turn {
+  font-size: 2rem;
+  color: var(--accent);
+}
