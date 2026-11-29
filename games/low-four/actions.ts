@@ -1,23 +1,23 @@
 /**
- * Applies one player's action to the Cabo state and returns the new state.
+ * Applies one player's action to the Low Four state and returns the new state.
  * Pure: never mutates the state passed in; unchanged parts are shared by reference.
  */
 
 import type { Rng, Seat } from "../../shared/game";
-import type { CaboAction, CaboPlayerState, CaboState } from "./types";
+import type { LowFourAction, LowFourPlayerState, LowFourState } from "./types";
 import { legalActions } from "./rules";
 
 /** Fixed message on purpose: an error must never carry state or card values. */
 const ILLEGAL = "Illegal action";
 
 /** True if both actions have the same type and, for "peek", the same card position. */
-function sameAction(a: CaboAction, b: CaboAction): boolean {
+function sameAction(a: LowFourAction, b: LowFourAction): boolean {
   if (a.type === "peek") return b.type === "peek" && a.cardIndex === b.cardIndex;
   return a.type === b.type;
 }
 
 /** Returns a new state whose `players` array is a copy with that one seat replaced. */
-function withPlayer(state: CaboState, seat: Seat, player: CaboPlayerState): CaboState {
+function withPlayer(state: LowFourState, seat: Seat, player: LowFourPlayerState): LowFourState {
   return { ...state, players: state.players.map((p, i) => (i === seat ? player : p)) };
 }
 
@@ -26,7 +26,7 @@ function withPlayer(state: CaboState, seat: Seat, player: CaboPlayerState): Cabo
  *
  * `_rng` is unused in this milestone; a later milestone reshuffles the discard pile with it.
  */
-export function apply(state: CaboState, seat: Seat, action: CaboAction, _rng: Rng): CaboState {
+export function apply(state: LowFourState, seat: Seat, action: LowFourAction, _rng: Rng): LowFourState {
   if (!legalActions(state, seat).some((legal) => sameAction(legal, action))) {
     throw new Error(ILLEGAL);
   }

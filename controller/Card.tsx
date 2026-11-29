@@ -1,7 +1,7 @@
-import type { CaboCardFace } from "../games/cabo/types";
+import type { LowFourCardFace } from "../games/low-four/types";
 
 /** The spoken face text, such as "7, peek" or "3", or null for a face-down card. */
-function describeFace(face: CaboCardFace | null): string | null {
+function describeFace(face: LowFourCardFace | null): string | null {
   if (face === null) return null;
   return face.ability === null ? `${face.value}` : `${face.value}, ${face.ability}`;
 }
@@ -9,7 +9,7 @@ function describeFace(face: CaboCardFace | null): string | null {
 /** One playing card on the phone: face down or face up, small or large, optionally tappable. */
 export function Card(props: {
   /** null means the card is face down. */
-  face: CaboCardFace | null;
+  face: LowFourCardFace | null;
   /** Large cards are used when the player has to pick one. Default false. */
   large?: boolean;
   /** Highlights the card as currently chosen. Default false. */

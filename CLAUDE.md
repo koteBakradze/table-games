@@ -1,6 +1,6 @@
 # Table Games: Conventions
 
-An AirConsole-style board game platform. One big host screen shows the table; players scan a QR code and their phone becomes a minimal private controller. Everything runs locally on one laptop over the same Wi-Fi. The first game is Cabo. Full background is in `docs/SPEC.md`; where the "Grill Session Answers" section disagrees with earlier sections, the grill answers win.
+An AirConsole-style board game platform. One big host screen shows the table; players scan a QR code and their phone becomes a minimal private controller. Everything runs locally on one laptop over the same Wi-Fi. The first game is Low Four, the builder's own card game in the traditional Golf and Cambio family. Full background is in `docs/SPEC.md`; where the "Grill Session Answers" section disagrees with earlier sections, the grill answers win.
 
 ## Stack
 
@@ -19,7 +19,7 @@ Each folder has one job. Each file does one thing.
 | `host/` | The big screen React app: lobby and QR code, table layout, card display, score display. |
 | `controller/` | The phone React app: joining, the small hand of cards, the enlarged card picker, action buttons. |
 | `shared/` | The typed messages and the game module interface. Every other folder imports from here. |
-| `games/cabo/` | Cabo only: deck, setup, rules and legal actions, turn actions, card abilities, scoring, per-player view. |
+| `games/low-four/` | Low Four only: deck, setup, rules and legal actions, turn actions, card abilities, scoring, per-player view. |
 | `docs/` | `SPEC.md`, the `TASKS.md` board, and `NOTES.md` (handoff notes between sessions). |
 
 Adding a game means adding one folder under `games/`. `shared/` never names a specific game, and `server/` names one only in the registry file `server/games.ts`.

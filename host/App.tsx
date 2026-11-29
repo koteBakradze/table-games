@@ -1,12 +1,14 @@
+import type { LowFourHostView } from "../games/low-four/types";
 import { useHostSocket } from "./socket";
 import { Lobby } from "./Lobby";
+import { Table } from "./Table";
 
 // The game the host screen opens a room for.
-const GAME_ID = "cabo";
+const GAME_ID = "low-four";
 
-/** Root of the big host screen. For now it only shows the lobby. */
+/** Root of the big host screen. Shows the lobby until the game starts, then the table. */
 export function App() {
-  const connection = useHostSocket(GAME_ID);
+  const connection = useHostSocket<LowFourHostView>(GAME_ID);
 
   if (connection.lobby === null) {
     return (
@@ -28,7 +30,11 @@ export function App() {
           Connection lost. Reconnecting…
         </p>
       )}
-      <Lobby lobby={connection.lobby} error={connection.error} onStart={connection.start} />
+      {connection.view === null ? (
+        <Lobby lobby={connection.lobby} error={connection.error} onStart={connection.start} />
+      ) : (
+        <Table view={connection.view} players={connection.lobby.players} />
+      )}
     </>
   );
 }

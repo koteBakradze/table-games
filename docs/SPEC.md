@@ -102,21 +102,21 @@ The output is a TASKS.md board where every line is one file, one owner, and a on
 
 These decisions came out of the grill session and override anything earlier in this spec.
 
-- **First game: Cabo.** Chosen because it is the simplest: four face-down cards each, two peeked at the start, draw and swap or discard, call Cabo to end the round. It has hidden information but almost no card data or art. Splendor and Azul come later.
+- **First game: Low Four.** The builder's own card game in the traditional Golf and Cambio family. Chosen because it is the simplest: four face-down cards each, two peeked at the start, draw and swap or discard, call the last round to end it. It has hidden information but almost no card data or art. Splendor and Azul come later.
 - **Big screen shows as much as possible**: the draw pile, the discard pile, every player's cards face down so card counts are visible, and a running score per player.
-- **Phone shows as little as possible**: the player's four cards, small, which grow larger when an action needs picking one, plus action buttons such as draw, swap, discard and call Cabo.
+- **Phone shows as little as possible**: the player's four cards, small, which grow larger when an action needs picking one, plus action buttons such as draw, swap, discard and call the last round.
 - **Memory is the game**: cards stay face down except the two seen at the start and any peek granted by a card ability.
 - **Join flow**: scan the QR code, type a name, get a seat. The host presses a start button once everyone is in. A player who refreshes or locks their phone rejoins the same seat.
 - **Look and feel**: plain cards with a number and, where relevant, the ability word such as swap or pick. Simple colours only. No animations until later.
 - **No automated tests in version one.** The builder reads every line and playtests with friends. Language: TypeScript everywhere, with React for the host and phone screens and Bun for the server. Agents write the files and the builder reviews them, so one language with shared types means the type check catches mismatched messages before review.
 
-### Build Order for Cabo
+### Build Order for Low Four
 
 1. Lobby with QR join and the start button.
 2. Deal the cards and show them on both the big screen and the phones.
 3. One full turn: draw a card, then swap it or discard it.
 4. Card abilities such as peek and swap.
-5. Calling Cabo, the final round, and scoring.
+5. Calling the last round, playing it out, and scoring.
 6. Visual polish and animations.
 
 ### Repository Structure
@@ -127,8 +127,8 @@ One repo. Each folder has one job, and each file does one thing, so any change i
 - **host/**: the big screen web app. Files for the lobby and QR code, the table layout, the card display, and the score display.
 - **controller/**: the phone web app. Files for joining, the small hand of cards, the enlarged card picker, and the action buttons.
 - **shared/**: the typed messages and the game module interface that every other folder imports.
-- **games/cabo/**: one folder for Cabo with separate files for the deck, setup, the rules and legal actions, the turn actions, the card abilities, the scoring, and the per-player view.
-- **games/** (later): a sibling folder for each new game, such as splendor or azul, following the same file layout as Cabo.
+- **games/low-four/**: one folder for Low Four with separate files for the deck, setup, the rules and legal actions, the turn actions, the card abilities, the scoring, and the per-player view.
+- **games/** (later): a sibling folder for each new game, such as splendor or azul, following the same file layout as Low Four.
 - **docs/**: this spec, the TASKS.md board, and the CLAUDE.md conventions file.
 
 ### Local-First Deployment

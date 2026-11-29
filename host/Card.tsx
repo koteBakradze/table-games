@@ -1,7 +1,7 @@
-import type { CaboCardFace } from "../games/cabo/types";
+import type { LowFourCardFace } from "../games/low-four/types";
 
 /** `face` null means the card is face down. */
-export function Card(props: { face: CaboCardFace | null }) {
+export function Card(props: { face: LowFourCardFace | null }) {
   const { face } = props;
 
   if (face === null) {
