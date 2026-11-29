@@ -1,0 +1,89 @@
+/**
+ * Low Four view types: what each client is sent. The big screen gets a
+ * `LowFourHostView`, each phone its own `LowFourPlayerView`.
+ *
+ * The hidden-information rule (the only places a card value may appear in a view) is
+ * stated once, at the top of the entry file `./types`. Read it before adding a field here.
+ *
+ * Types only. Import these through the entry file `./types`, not from here.
+ */
+
+import type { Seat } from "../../shared/game";
+import type { LowFourMove, LowFourPile } from "./action-types";
+import type { LowFourAbility, LowFourCard, LowFourPhase } from "./state-types";
+
+/**
+ * A card a client is allowed to see face up. `ability` is null for cards with no ability.
+ * `ability` is derived from `value`; build faces only through the one helper in
+ * `games/low-four/` so the two never disagree.
+ */
+export type LowFourCardFace = { value: LowFourCard; ability: LowFourAbility | null };
+
+/** One card position as a client sees it: a face, or null for face down. */
+export type LowFourSlot = LowFourCardFace | null;
+
+/** A held card as its holder's own phone sees it. Never built for any other client. */
+export type LowFourHeldFace = { face: LowFourCardFace; from: LowFourPile };
+
+/** What everyone may know about a player. It contains no card values. */
+export type LowFourPublicPlayer = {
+  seat: Seat;
+  /** How many cards the player has on the table. */
+  cardCount: number;
+  /** True once the player pressed Done in the first peek. */
+  donePeeking: boolean;
+  /** Running score across rounds. */
+  score: number;
+};
+
+/** What the shared big screen shows. Contains no hand values at all. */
+export type LowFourHostView = {
+  phase: LowFourPhase;
+  /** Whose turn it is, or null while nobody has a turn (during the first peek). */
+  turn: Seat | null;
+  /** Number of cards left in the draw pile. */
+  drawCount: number;
+  /** Top of the discard pile, or null if it is empty. */
+  discardTop: LowFourCardFace | null;
+  /** Indexed by seat. */
+  players: LowFourPublicPlayer[];
+  /**
+   * Which pile the turn player's held card came from, or null while they hold nothing. Never the
+   * card: the big screen shows a held card face down, also when it came from the discard pile.
+   */
+  holding: LowFourPile | null;
+  /** The most recent turn move, or null before the first one. Holds no card value. */
+  lastMove: LowFourMove | null;
+};
+
+/** What one player's phone shows. It holds no other player's card values. */
+export type LowFourPlayerView = {
+  phase: LowFourPhase;
+  /** The seat this view belongs to. */
+  seat: Seat;
+  /**
+   * This player's OWN cards in position order. A face appears only while the player is looking
+   * at that card (during the first peek, before pressing Done); otherwise null.
+   * A card swapped in during a turn is null here like any other: its holder saw it as `held`
+   * and has to remember it, and never sees the card it replaced except as `discardTop`.
+   */
+  hand: LowFourSlot[];
+  /** How many more cards this player may look at in the first peek. */
+  peeksLeft: number;
+  /** True once this player pressed Done in the first peek. Always equal to `players[seat].donePeeking`. */
+  donePeeking: boolean;
+  /** Whose turn it is, or null while nobody has a turn (during the first peek). */
+  turn: Seat | null;
+  /** Number of cards left in the draw pile. */
+  drawCount: number;
+  /** Top of the discard pile, or null if it is empty. */
+  discardTop: LowFourCardFace | null;
+  /** Public information about every player, indexed by seat. */
+  players: LowFourPublicPlayer[];
+  /**
+   * The card THIS player has taken this turn and not yet placed, or null. It is non-null only in
+   * the view of the seat whose turn it is, so the value of a drawn card reaches its drawer alone.
+   * It lives in the view, not in the phone, so a refresh mid-turn brings the card back.
+   */
+  held: LowFourHeldFace | null;
+};
