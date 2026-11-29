@@ -2,7 +2,7 @@
 
 An AirConsole-style board game platform. One big host screen shows the table; players scan a QR code and their phone becomes a minimal private controller. Everything runs locally on one laptop over the same Wi-Fi. The first game is Low Four, the builder's own card game in the traditional Golf and Cambio family. Later games must also be the builder's own designs or traditional games, never a copy of a published one.
 
-Low Four in short: four face-down cards each, two peeked at the start, then on each turn draw or take the discard and swap it in or discard it. Memory is the game: cards stay face down. Built so far: the lobby, the deal, the first peek, and turns. Still to come, each tracked as a GitHub issue: card abilities, then ending the round and scoring.
+Low Four in short: four face-down cards each, two peeked at the start, then on each turn draw or take the discard and swap it in or discard it. Memory is the game: cards stay face down. Built so far: the lobby, the deal, the first peek, and turns. Still to come, each tracked as a GitHub issue: ending the round and scoring (issue #3), then card abilities (issue #2).
 
 ## Stack
 
