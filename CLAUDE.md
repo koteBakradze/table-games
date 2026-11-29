@@ -31,7 +31,7 @@ Build setup: Bun only. The Bun server bundles and serves both React apps itself.
 1. **One task, one file, one owner.** A worker writes exactly the one file named in its brief. Two workers never edit the same file. If a worker thinks another file needs changing, it says so in its report and does not touch it.
 2. **Contracts first, then frozen.** `shared/` holds the message types and the game module interface. Once a wave has built against them, they change only through a new task on the board, never as a side effect of another task.
 3. **Small files.** If a file is growing past roughly 150 lines, that is a sign the task should have been two tasks. Report it rather than pushing on.
-4. **No automated tests in version one.** Do not write test files, test helpers, or add a test runner. Acceptance checks are: a clean type check, the server booting, or a short manual check in the browser.
+4. **Build behaviour test-first.** Use Bun's built-in runner (`bun test`); add no other test framework. A test file sits next to the file it covers as `<name>.test.ts`. Start with the pure game modules under `games/`, then the server's room and view logic. Screens are still checked by hand in the browser. Acceptance checks are: passing tests, a clean type check, and the server booting.
 5. **Waves.** Tasks in the same wave run in parallel. A wave starts only after the previous wave's checks pass.
 6. **Failures go back to the orchestrator**, which writes a sharper brief and retries. Workers do not wander outside their brief to fix things.
 7. **The orchestrator does not write feature code.** It plans, briefs, delegates, and keeps `docs/TASKS.md` current.
@@ -55,6 +55,7 @@ Accounts or login, matchmaking, bots, licensed art, cloud deployment, working ar
 
 - Install dependencies: `bun install`
 - Type check: `bun run typecheck`
+- Run the tests: `bun test` (one file: `bun test games/low-four/turn.test.ts`)
 - Start the server: `bun run dev`, then open http://localhost:3000 for the host screen. Restart it by hand after changing a server file; the pages reload themselves.
 
 ## Frozen contracts

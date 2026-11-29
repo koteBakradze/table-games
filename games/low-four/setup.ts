@@ -34,7 +34,8 @@ function takeTop(pile: LowFourCard[]): LowFourCard {
  * next card starts the discard pile and the rest is the draw pile.
  *
  * The game starts in the "peeking" phase. Seat 0 (the first seat) takes the
- * first turn; views show the turn as null until the peek ends.
+ * first turn; views show the turn as null until the peek ends. Nobody holds a
+ * card yet and no move has been made: `held` and `lastMove` start as null.
  *
  * Throws if `playerCount` is not an integer from `MIN_PLAYERS` to `MAX_PLAYERS`.
  */
@@ -59,5 +60,5 @@ export function setup(playerCount: number, rng: Rng): LowFourState {
 
   const discardPile: LowFourCard[] = [takeTop(drawPile)];
 
-  return { phase: "peeking", players, drawPile, discardPile, turn: 0 };
+  return { phase: "peeking", players, drawPile, discardPile, turn: 0, held: null, lastMove: null };
 }

@@ -6,11 +6,13 @@
  * `games/low-four/` and the only file the host and phone screens may import from a
  * game (with `import type`).
  *
- * Hidden information rule: in this milestone a card value reaches a client in
- * exactly two places, `LowFourPlayerView.hand` (that player's own peeked cards)
- * and `discardTop` (public). Nothing else in a view holds a card value. A later
- * milestone that adds another place (a spy ability, a round-end reveal) must
- * add it as an explicit, documented field rather than widening an existing one.
+ * Hidden information rule: a card value reaches a client in exactly three places:
+ * `LowFourPlayerView.hand` (that player's own cards, only while they are peeking at
+ * them), `LowFourPlayerView.held` (the card that player has taken this turn, sent to
+ * that player alone) and `discardTop` (public). Nothing else in a view holds a card
+ * value: `LowFourMove` and `LowFourHostView.holding` hold none. A later milestone that
+ * adds another place (a spy ability, a round-end reveal) must add it as an explicit,
+ * documented field rather than widening an existing one.
  */
 
 import type { Seat } from "../../shared/game";
@@ -36,6 +38,30 @@ export type LowFourPlayerState = {
   score: number;
 };
 
+/** One of the two piles a turn starts by taking a card from. */
+export type LowFourPile = "draw" | "discard";
+
+/** Server side only: the card the turn player has taken and not yet placed, and the pile it came from. */
+export type LowFourHeldCard = { card: LowFourCard; from: LowFourPile };
+
+/**
+ * One turn move as everyone at the table saw it happen. Public: it is sent to the big screen.
+ * It holds NO card value, on purpose: a drawn card is private to the player who drew it, and
+ * every card that is public is already shown by `discardTop`.
+ */
+export type LowFourMove =
+  /** `seat` took the face-down top card of the draw pile and is holding it. */
+  | { type: "drew"; seat: Seat }
+  /** `seat` took the face-up top card of the discard pile and is holding it. */
+  | { type: "tookDiscard"; seat: Seat }
+  /**
+   * `seat` put the held card face down at position `cardIndex` of their own hand. The card that
+   * was there is now the top of the discard pile. `from` is the pile the held card had come from.
+   */
+  | { type: "swapped"; seat: Seat; cardIndex: number; from: LowFourPile }
+  /** `seat` put the card they had drawn face up on the discard pile; it is now its top. */
+  | { type: "discarded"; seat: Seat };
+
 /** Full server-side state. Never sent to any client. */
 export type LowFourState = {
   phase: LowFourPhase;
@@ -47,6 +73,14 @@ export type LowFourState = {
   discardPile: LowFourCard[];
   /** Who takes the first turn once the peek ends, then whose turn it is. Views show it as null until the phase is "playing". */
   turn: Seat;
+  /**
+   * The card the turn player (`turn`) has taken this turn and not yet swapped in or discarded;
+   * null while they hold nothing. Always null during the first peek. While held, the card is in
+   * neither pile and in no hand.
+   */
+  held: LowFourHeldCard | null;
+  /** The most recent turn move, kept until the next one replaces it. Null until the first move. */
+  lastMove: LowFourMove | null;
 };
 
 /** Everything a player can ask the server to do. Discriminated on `type`. */
@@ -54,7 +88,19 @@ export type LowFourAction =
   /** Look at one of your own cards during the first peek. `cardIndex` is a position in your hand. */
   | { type: "peek"; cardIndex: number }
   /** Turn your peeked cards back face down and finish the first peek. Legal once two cards are peeked. */
-  | { type: "donePeeking" };
+  | { type: "donePeeking" }
+  /** Start your turn by taking the face-down top card of the draw pile. Legal on your turn while you hold nothing and the draw pile is not empty. */
+  | { type: "draw" }
+  /** Start your turn by taking the face-up top card of the discard pile. Legal on your turn while you hold nothing and the discard pile is not empty. */
+  | { type: "takeDiscard" }
+  /**
+   * Put the card you hold face down at position `cardIndex` of your hand. The card that was there
+   * goes face up onto the discard pile and your turn ends. Legal while you hold a card, once for
+   * each position in your hand. This is the basic turn move, not the "swap" ability printed on 11 and 12.
+   */
+  | { type: "swap"; cardIndex: number }
+  /** Put the card you hold face up on the discard pile and end your turn. Legal only while the card you hold came from the draw pile. */
+  | { type: "discard" };
 
 /**
  * A card a client is allowed to see face up. `ability` is null for cards with no ability.
@@ -66,7 +112,10 @@ export type LowFourCardFace = { value: LowFourCard; ability: LowFourAbility | nu
 /** One card position as a client sees it: a face, or null for face down. */
 export type LowFourSlot = LowFourCardFace | null;
 
-/** What everyone may know about a player. In this milestone it contains no card values. */
+/** A held card as its holder's own phone sees it. Never built for any other client. */
+export type LowFourHeldFace = { face: LowFourCardFace; from: LowFourPile };
+
+/** What everyone may know about a player. It contains no card values. */
 export type LowFourPublicPlayer = {
   seat: Seat;
   /** How many cards the player has on the table. */
@@ -88,16 +137,25 @@ export type LowFourHostView = {
   discardTop: LowFourCardFace | null;
   /** Indexed by seat. */
   players: LowFourPublicPlayer[];
+  /**
+   * Which pile the turn player's held card came from, or null while they hold nothing. Never the
+   * card: the big screen shows a held card face down, also when it came from the discard pile.
+   */
+  holding: LowFourPile | null;
+  /** The most recent turn move, or null before the first one. Holds no card value. */
+  lastMove: LowFourMove | null;
 };
 
-/** What one player's phone shows. In this milestone it holds no other player's card values. */
+/** What one player's phone shows. It holds no other player's card values. */
 export type LowFourPlayerView = {
   phase: LowFourPhase;
   /** The seat this view belongs to. */
   seat: Seat;
   /**
    * This player's OWN cards in position order. A face appears only while the player is looking
-   * at that card (in this milestone: during the first peek, before pressing Done); otherwise null.
+   * at that card (during the first peek, before pressing Done); otherwise null.
+   * A card swapped in during a turn is null here like any other: its holder saw it as `held`
+   * and has to remember it, and never sees the card it replaced except as `discardTop`.
    */
   hand: LowFourSlot[];
   /** How many more cards this player may look at in the first peek. */
@@ -112,4 +170,10 @@ export type LowFourPlayerView = {
   discardTop: LowFourCardFace | null;
   /** Public information about every player, indexed by seat. */
   players: LowFourPublicPlayer[];
+  /**
+   * The card THIS player has taken this turn and not yet placed, or null. It is non-null only in
+   * the view of the seat whose turn it is, so the value of a drawn card reaches its drawer alone.
+   * It lives in the view, not in the phone, so a refresh mid-turn brings the card back.
+   */
+  held: LowFourHeldFace | null;
 };

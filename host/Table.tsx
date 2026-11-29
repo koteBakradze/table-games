@@ -2,6 +2,7 @@ import type { Seat } from "../shared/game";
 import type { LobbyPlayer } from "../shared/messages";
 import type { LowFourHostView } from "../games/low-four/types";
 import { Card } from "./Card";
+import { MoveLine } from "./MoveLine";
 import { Scores } from "./Scores";
 import type { ScoreRow } from "./Scores";
 
@@ -18,7 +19,9 @@ function EmptyPile() {
 
 /**
  * The big shared screen once a Low Four game has started: the draw and discard
- * piles, every player's hand face down, who is still peeking, and the scores.
+ * piles, the Held slot (whether the turn player is holding a card, always face
+ * down), the last move in words, every player's hand face down, who is still
+ * peeking, and the scores.
  * The only card value it ever shows is the top of the discard pile.
  */
 export function Table(props: {
@@ -44,9 +47,12 @@ export function Table(props: {
 
   return (
     <main className="table">
-      <h1 className="table-status">{status}</h1>
+      <header className="table-top">
+        <h1 className="table-status">{status}</h1>
+        <MoveLine move={view.lastMove} players={players} />
+      </header>
 
-      <section className="table-piles" aria-label="Piles">
+      <section className="table-piles table-piles-three" aria-label="Piles">
         <div className="pile pile-draw">
           <h2 className="pile-title">Draw</h2>
           {view.drawCount > 0 ? <Card face={null} /> : <EmptyPile />}
@@ -57,6 +63,14 @@ export function Table(props: {
         <div className="pile pile-discard">
           <h2 className="pile-title">Discard</h2>
           {view.discardTop !== null ? <Card face={view.discardTop} /> : <EmptyPile />}
+        </div>
+        <div className="pile pile-held">
+          <h2 className="pile-title">Held</h2>
+          {view.holding !== null ? (
+            <Card face={null} />
+          ) : (
+            <div className="held-none" role="img" aria-label="No card held" />
+          )}
         </div>
       </section>
 

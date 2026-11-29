@@ -1,7 +1,8 @@
 import type { AnyGameModule } from "../shared/game";
+import { lowFour } from "../games/low-four/index";
 
 // This is where games are registered: import the module and add it to this array.
-const modules: AnyGameModule[] = [];
+const modules: AnyGameModule[] = [lowFour];
 
 /** Every game the server can run, keyed by `GameModule.id`. Add one line per game. */
 export const games: ReadonlyMap<string, AnyGameModule> = new Map(

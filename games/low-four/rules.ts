@@ -24,9 +24,24 @@ export function legalActions(state: LowFourState, seat: Seat): LowFourAction[] {
       }
       return actions;
     }
-    case "playing":
-      // Turn actions (draw, swap, discard) are added here in a later milestone.
-      return [];
+    case "playing": {
+      // Only the seat whose turn it is may act. Holding nothing: take the top of either pile
+      // that is not empty. Holding a card: swap it into any position of the own hand. A card
+      // from the draw pile may be discarded instead; a card from the discard pile may not.
+      if (seat !== state.turn) return [];
+      const held = state.held;
+      const actions: LowFourAction[] = [];
+      if (held === null) {
+        if (state.drawPile.length > 0) actions.push({ type: "draw" });
+        if (state.discardPile.length > 0) actions.push({ type: "takeDiscard" });
+        return actions;
+      }
+      for (let i = 0; i < player.hand.length; i++) {
+        actions.push({ type: "swap", cardIndex: i });
+      }
+      if (held.from === "draw") actions.push({ type: "discard" });
+      return actions;
+    }
     default: {
       const unreachable: never = state.phase;
       return unreachable;

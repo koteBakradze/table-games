@@ -1,11 +1,12 @@
 // The root of the phone controller: opens the connection and chooses between the join
-// screen, the Low Four peek screen and the Low Four hand screen.
+// screen, the Low Four peek screen, the Low Four turn screens and the Low Four hand screen.
 
 import type { LowFourAction, LowFourPlayerView } from "../games/low-four/types";
 import { useControllerSocket } from "./socket";
 import type { ControllerConnection } from "./socket";
 import { Join } from "./Join";
 import { Peek } from "./Peek";
+import { Turn } from "./Turn";
 import { Hand } from "./Hand";
 
 /**
@@ -33,10 +34,16 @@ export function App() {
     return <Join connection={forJoin(connection)} />;
   }
 
-  // The game screens show no error text: a quick second tap on a card can reach the server
+  // The game screens show no error text: a quick second tap on a card or a button can reach the server
   // before the next view does and is refused with a harmless error, which must not appear on screen.
   if (view.phase === "peeking" && !view.donePeeking) {
     return <Peek view={view} legalActions={connection.legalActions} act={connection.act} />;
+  }
+
+  // The turn screens go only to the player whose turn it is. `Turn` relies on that: it is
+  // unmounted every time the turn passes, so the player's next turn starts fresh.
+  if (view.phase === "playing" && view.turn === view.seat) {
+    return <Turn view={view} legalActions={connection.legalActions} act={connection.act} />;
   }
   return <Hand view={view} players={connection.lobby?.players ?? []} />;
 }
