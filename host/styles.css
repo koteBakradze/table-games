@@ -438,6 +438,24 @@ body {
   text-transform: uppercase;
 }
 
+/* The round score in the reveal, before the total. */
+.score-round {
+  flex-shrink: 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The doubled mark on a knocker's round score. */
+.score-doubled {
+  margin-left: 0.3em;
+  padding: 0 0.3em;
+  border-radius: 0.3em;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
 .score-value {
   flex-shrink: 0;
   min-width: 2em;

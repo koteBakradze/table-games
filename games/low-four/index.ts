@@ -23,7 +23,7 @@ export const lowFour: GameModule<LowFourState, LowFourAction, LowFourPlayerView,
   apply,
   playerView,
   hostView,
-  // A round can end (in the reveal) but a game cannot yet: scoring and the last round come in later tickets.
+  // A round can end in the reveal and be scored, but a game cannot end yet: the last round comes in a later ticket.
   result() {
     return null;
   },

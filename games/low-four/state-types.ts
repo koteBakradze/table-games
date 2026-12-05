@@ -30,9 +30,14 @@ export type LowFourPlayerState = {
   peeked: number[];
   /** True once the player pressed Done in the first peek. */
   donePeeking: boolean;
-  /** Running score across rounds. */
+  /** The player's total: the sum of their round scores over the game so far. */
   score: number;
+  /** The player's latest round score, set when the reveal begins; null until the first reveal. */
+  roundScore: LowFourRoundScore | null;
 };
+
+/** One player's round score: the points, and whether the knock penalty doubled them. */
+export type LowFourRoundScore = { points: number; doubled: boolean };
 
 /** Server side only: the card the turn player has taken and not yet placed, and the pile it came from. */
 export type LowFourHeldCard = { card: LowFourCard; from: LowFourPile };

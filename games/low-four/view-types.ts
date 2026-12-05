@@ -10,7 +10,7 @@
 
 import type { Seat } from "../../shared/game";
 import type { LowFourMove, LowFourPile } from "./action-types";
-import type { LowFourAbility, LowFourCard, LowFourPhase } from "./state-types";
+import type { LowFourAbility, LowFourCard, LowFourPhase, LowFourRoundScore } from "./state-types";
 
 /**
  * A card a client is allowed to see face up. `ability` is null for cards with no ability.
@@ -32,7 +32,7 @@ export type LowFourPublicPlayer = {
   cardCount: number;
   /** True once the player pressed Done in the first peek. */
   donePeeking: boolean;
-  /** Running score across rounds. */
+  /** The player's total: the sum of their round scores over the game so far. */
   score: number;
 };
 
@@ -54,6 +54,8 @@ export type LowFourHostView = {
    * only; null in every other phase. The one place a hand's values reach the big screen.
    */
   revealedHands: LowFourCardFace[][] | null;
+  /** Every player's round score, indexed by seat. Present in the reveal only; null in every other phase. */
+  roundScores: LowFourRoundScore[] | null;
   /**
    * Which pile the turn player's held card came from, or null while they hold nothing. Never the
    * card: the big screen shows a held card face down, also when it came from the discard pile.
@@ -93,6 +95,8 @@ export type LowFourPlayerView = {
    * other phase. Hands are compared on the big screen: no phone is sent another player's hand.
    */
   revealedHand: LowFourCardFace[] | null;
+  /** This player's OWN round score. Present in the reveal only; null in every other phase. Other round scores are on the big screen. */
+  roundScore: LowFourRoundScore | null;
   /** Public information about every player, indexed by seat. */
   players: LowFourPublicPlayer[];
   /**

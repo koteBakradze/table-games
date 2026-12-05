@@ -7,7 +7,7 @@
 import type { Rng } from "../../shared/game";
 import type { LowFourState } from "./types";
 import { shuffle } from "./deck";
-import { passTurn } from "./round-end";
+import { endTurn } from "./round-end";
 
 /** Fixed message on purpose: an error must never carry state or card values. */
 const ILLEGAL = "Illegal action";
@@ -70,14 +70,13 @@ export function swapHeld(state: LowFourState, cardIndex: number): LowFourState {
   const hand = player.hand.map((c, i) => (i === cardIndex ? heldCard : c));
   const seat = state.turn;
 
-  return {
+  return endTurn({
     ...state,
     players: state.players.map((p, i) => (i === seat ? { ...player, hand } : p)),
     discardPile: [...state.discardPile, replaced],
     held: null,
     lastMove: { type: "swapped", seat, cardIndex, from: held.from },
-    ...passTurn(state),
-  };
+  });
 }
 
 /** The held card goes onto the discard pile and the turn passes (into the reveal if that was the last final turn). */
@@ -85,11 +84,10 @@ export function discardHeld(state: LowFourState): LowFourState {
   const held = state.held;
   if (held === null || held.from !== "draw") throw new Error(ILLEGAL);
 
-  return {
+  return endTurn({
     ...state,
     discardPile: [...state.discardPile, held.card],
     held: null,
     lastMove: { type: "discarded", seat: state.turn },
-    ...passTurn(state),
-  };
+  });
 }

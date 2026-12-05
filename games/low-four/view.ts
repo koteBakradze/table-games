@@ -19,6 +19,7 @@ import type {
   LowFourPlayerState,
   LowFourPlayerView,
   LowFourPublicPlayer,
+  LowFourRoundScore,
   LowFourSlot,
   LowFourState,
 } from "./types";
@@ -89,6 +90,17 @@ function revealedHands(state: LowFourState, seats: readonly LowFourPlayerState[]
   return seats.map((player) => player.hand.map(faceOf));
 }
 
+/**
+ * Round scores, the given players' in that order, or null outside the reveal. Every player is
+ * scored as the reveal begins, so the 0 for an unscored player is only a type-level fallback.
+ */
+function roundScores(state: LowFourState, seats: readonly LowFourPlayerState[]): LowFourRoundScore[] | null {
+  if (state.phase !== "reveal") return null;
+  return seats.map((player) =>
+    player.roundScore === null ? { points: 0, doubled: false } : { points: player.roundScore.points, doubled: player.roundScore.doubled },
+  );
+}
+
 /** What `seat`'s phone may see. Throws if the seat does not exist. */
 export function playerView(state: LowFourState, seat: Seat): LowFourPlayerView {
   const player = state.players[seat];
@@ -108,6 +120,7 @@ export function playerView(state: LowFourState, seat: Seat): LowFourPlayerView {
     drawCount: state.drawPile.length,
     discardTop: discardTopOf(state),
     revealedHand: revealedHands(state, [player])?.[0] ?? null,
+    roundScore: roundScores(state, [player])?.[0] ?? null,
     players: publicPlayers(state),
     held: heldFor(state, seat),
   };
@@ -123,6 +136,7 @@ export function hostView(state: LowFourState): LowFourHostView {
     discardTop: discardTopOf(state),
     players: publicPlayers(state),
     revealedHands: revealedHands(state, state.players),
+    roundScores: roundScores(state, state.players),
     holding: state.phase === "playing" && state.held !== null ? state.held.from : null,
     lastMove: state.lastMove === null ? null : publicMove(state.lastMove),
   };

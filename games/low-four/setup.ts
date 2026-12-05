@@ -51,7 +51,7 @@ export function setup(playerCount: number, rng: Rng): LowFourState {
   // Every player gets its own fresh `hand` and `peeked` arrays.
   const players: LowFourPlayerState[] = [];
   for (let seat = 0; seat < playerCount; seat++) {
-    players.push({ hand: [], peeked: [], donePeeking: false, score: 0 });
+    players.push({ hand: [], peeked: [], donePeeking: false, score: 0, roundScore: null });
   }
 
   // Each round appends one card to every hand in seat order, so round N fills position N.

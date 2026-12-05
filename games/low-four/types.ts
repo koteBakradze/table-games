@@ -21,6 +21,10 @@
  * value: `LowFourMove` and `LowFourHostView.holding` hold none. A later milestone that
  * adds another place (a spy ability) must add it as an explicit, documented field
  * rather than widening an existing one.
+ *
+ * Round scores are sums of whole hands, so they follow the same rule as the hands: present
+ * only in the reveal, every seat's on the big screen (`LowFourHostView.roundScores`) and only
+ * a player's own on that player's phone (`LowFourPlayerView.roundScore`).
  */
 
 export type * from "./action-types";

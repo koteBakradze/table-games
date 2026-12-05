@@ -251,6 +251,20 @@ button.card:focus-visible {
   text-wrap: balance;
 }
 
+/* The round score and total under the revealed hand. */
+.reveal-score,
+.reveal-total {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.reveal-doubled {
+  color: var(--accent);
+}
+
 .peek-hint {
   margin: 0;
   font-weight: 700;

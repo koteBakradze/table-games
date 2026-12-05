@@ -47,6 +47,30 @@ export function takeTurn(state: LowFourState, rng: Rng): LowFourState {
 }
 
 /**
+ * A state built by hand just before the last final turn: every seat holds the hand given for it,
+ * `knocker` has knocked, and the seat before the knocker is to play. Built by hand because some
+ * hands a rule needs cannot be dealt (the deck has two 0s, so no hand of four 0s).
+ */
+export function beforeLastFinalTurn(hands: number[][], knocker: number): LowFourState {
+  const seats = hands.length;
+  return {
+    phase: "playing",
+    players: hands.map((hand) => ({ hand: [...hand], peeked: [], donePeeking: true, score: 0, roundScore: null })),
+    drawPile: [5, 6],
+    discardPile: [4],
+    turn: (knocker - 1 + seats) % seats,
+    knocker,
+    held: null,
+    lastMove: { type: "knocked", seat: knocker },
+  };
+}
+
+/** The round with these hands and this knocker, played through its last final turn into the reveal, the hands unchanged. */
+export function revealOf(hands: number[][], knocker: number): LowFourState {
+  return takeTurn(beforeLastFinalTurn(hands, knocker), seededRng(1));
+}
+
+/**
  * How many card faces a view holds anywhere inside it, however deeply nested and under
  * whatever field name. A face is the only shape a card value has in a view.
  */

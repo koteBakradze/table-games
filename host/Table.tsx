@@ -16,7 +16,7 @@ function EmptyPile() {
  * The big shared screen once a Low Four game has started: the draw and discard
  * piles, the Held slot (whether the turn player is holding a card, always face
  * down), the last move in words, every player's hand, who is still peeking, who
- * knocked, and the scores.
+ * knocked, and the totals, with the round scores beside them in the reveal.
  * The only card values it ever shows are the top of the discard pile and, in the
  * reveal, the hands.
  */
@@ -41,7 +41,8 @@ export function Table(props: {
   const rows: ScoreRow[] = view.players.map((hand) => ({
     seat: hand.seat,
     name: nameOf(players, hand.seat),
-    score: hand.score,
+    total: hand.score,
+    round: view.roundScores?.[hand.seat] ?? null,
   }));
 
   return (
