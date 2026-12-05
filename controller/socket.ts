@@ -147,6 +147,9 @@ export function useControllerSocket<PlayerView = unknown, Action = unknown>(): C
         case "hostView":
           // Not for phones.
           break;
+        case "gameOver":
+          // Not shown yet.
+          break;
       }
     };
 

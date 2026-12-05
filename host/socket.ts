@@ -107,6 +107,9 @@ export function useHostSocket<HostView = unknown>(gameId: string): HostConnectio
             setError(message.message);
           }
           break;
+        case "gameOver":
+          // Not shown yet.
+          break;
         default:
           // `joined` and `playerView` are for phones, not the host.
           break;
