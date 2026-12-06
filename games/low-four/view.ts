@@ -6,20 +6,20 @@
  * places: a player's own peeked cards during the first peek (`hand`), the card
  * the turn player holds (`held`, sent to that player alone), the top of the
  * discard pile, and the hands in the reveal (`revealedHands` on the big screen,
- * `revealedHand` on a player's own phone).
+ * `revealedHand` on a player's own phone), which `./reveal-view` builds.
  */
 
 import type { Seat } from "../../shared/game";
 import { PEEK_COUNT, faceOf } from "./deck";
+import { ROUND_COUNT } from "./scoring";
+import { revealedHands, roundScores } from "./reveal-view";
 import type {
   LowFourCardFace,
   LowFourHeldFace,
   LowFourHostView,
   LowFourMove,
-  LowFourPlayerState,
   LowFourPlayerView,
   LowFourPublicPlayer,
-  LowFourRoundScore,
   LowFourSlot,
   LowFourState,
 } from "./types";
@@ -80,27 +80,6 @@ function publicMove(move: LowFourMove): LowFourMove {
   }
 }
 
-/**
- * The hands of `seats` face up, in that order, or null outside the reveal. This is the only
- * place a whole hand's values leave the state: the callers decide whose hands go to whom, this
- * decides when.
- */
-function revealedHands(state: LowFourState, seats: readonly LowFourPlayerState[]): LowFourCardFace[][] | null {
-  if (state.phase !== "reveal") return null;
-  return seats.map((player) => player.hand.map(faceOf));
-}
-
-/**
- * Round scores, the given players' in that order, or null outside the reveal. Every player is
- * scored as the reveal begins, so the 0 for an unscored player is only a type-level fallback.
- */
-function roundScores(state: LowFourState, seats: readonly LowFourPlayerState[]): LowFourRoundScore[] | null {
-  if (state.phase !== "reveal") return null;
-  return seats.map((player) =>
-    player.roundScore === null ? { points: 0, doubled: false } : { points: player.roundScore.points, doubled: player.roundScore.doubled },
-  );
-}
-
 /** What `seat`'s phone may see. Throws if the seat does not exist. */
 export function playerView(state: LowFourState, seat: Seat): LowFourPlayerView {
   const player = state.players[seat];
@@ -111,6 +90,8 @@ export function playerView(state: LowFourState, seat: Seat): LowFourPlayerView {
   );
   return {
     phase: state.phase,
+    round: state.round,
+    roundCount: ROUND_COUNT,
     seat,
     hand,
     peeksLeft: looking ? Math.max(0, PEEK_COUNT - player.peeked.length) : 0,
@@ -130,6 +111,8 @@ export function playerView(state: LowFourState, seat: Seat): LowFourPlayerView {
 export function hostView(state: LowFourState): LowFourHostView {
   return {
     phase: state.phase,
+    round: state.round,
+    roundCount: ROUND_COUNT,
     turn: turnOf(state),
     knocker: state.knocker,
     drawCount: state.drawPile.length,

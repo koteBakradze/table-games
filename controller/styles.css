@@ -87,7 +87,8 @@ body {
 }
 
 .join-button,
-.peek-done {
+.peek-done,
+.reveal-next {
   width: 100%;
   min-height: 3.25rem;
   margin-top: 0.5rem;
@@ -104,7 +105,8 @@ body {
 }
 
 .join-button:disabled,
-.peek-done:disabled {
+.peek-done:disabled,
+.reveal-next:disabled {
   color: var(--disabled-text);
   background: var(--disabled-bg);
   cursor: not-allowed;
@@ -112,7 +114,8 @@ body {
 
 .join-name:focus-visible,
 .join-button:focus-visible,
-.peek-done:focus-visible {
+.peek-done:focus-visible,
+.reveal-next:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
@@ -283,8 +286,9 @@ button.card:focus-visible {
   margin: 0 auto;
 }
 
-/* The page gap already separates Done from the cards. */
-.peek-done {
+/* The page gap already separates Done, and Next round, from what is above them. */
+.peek-done,
+.reveal-next {
   margin-top: 0;
 }
 

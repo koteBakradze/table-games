@@ -32,7 +32,7 @@ export type LowFourPlayerState = {
   donePeeking: boolean;
   /** The player's total: the sum of their round scores over the game so far. */
   score: number;
-  /** The player's latest round score, set when the reveal begins; null until the first reveal. */
+  /** The player's latest round score, set when the reveal begins; null from the deal until then. */
   roundScore: LowFourRoundScore | null;
 };
 
@@ -53,6 +53,8 @@ export type LowFourState = {
   discardPile: LowFourCard[];
   /** Who takes the first turn once the peek ends, then whose turn it is. Views show it as null unless the phase is "playing". */
   turn: Seat;
+  /** The round being played, counted from 1. Round n's first turn belongs to seat (n - 1) modulo the player count. */
+  round: number;
   /** The player who knocked this round, or null while nobody has. Kept through the reveal. */
   knocker: Seat | null;
   /**

@@ -32,7 +32,13 @@ export type LowFourAction =
    * End the round instead of taking a card; it is your whole turn. Every other player then gets one
    * final turn. Legal on your turn while you hold nothing and nobody has knocked this round.
    */
-  | { type: "knock" };
+  | { type: "knock" }
+  /**
+   * Move the table on from the reveal: all 52 cards are reshuffled and dealt again and the next
+   * round starts with a new first peek, the totals kept. Legal for every seat during the reveal;
+   * one press by any player is enough, and a second one is then no longer legal.
+   */
+  | { type: "nextRound" };
 
 /**
  * One turn move as everyone at the table saw it happen. Public: it is sent to the big screen.

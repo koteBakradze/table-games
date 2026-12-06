@@ -46,7 +46,7 @@ export function App() {
   const notice = knockLine(view, players);
 
   if (view.phase === "reveal") {
-    return <Reveal view={view} notice={notice} />;
+    return <Reveal view={view} legalActions={connection.legalActions} act={connection.act} notice={notice} />;
   }
 
   // The turn screens go only to the player whose turn it is. `Turn` relies on that: it is

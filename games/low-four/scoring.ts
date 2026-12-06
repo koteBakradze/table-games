@@ -1,7 +1,10 @@
-/** Scoring one Low Four round: each seat's round score from the hands and the knocker. Pure. */
+/** Scoring Low Four: each seat's round score from the hands and the knocker, and the tuning constants of a game. Pure. */
 
 import type { Seat } from "../../shared/game";
 import type { LowFourCard, LowFourRoundScore } from "./types";
+
+/** How many rounds a game has. The game does not end after the last one yet; a later ticket ends it there. */
+export const ROUND_COUNT = 5;
 
 /** What a knocker's sum is multiplied by unless it is strictly lower than every other sum. */
 export const KNOCK_PENALTY = 2;

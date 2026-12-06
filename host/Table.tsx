@@ -13,7 +13,7 @@ function EmptyPile() {
 }
 
 /**
- * The big shared screen once a Low Four game has started: the draw and discard
+ * The big shared screen once a Low Four game has started: the round counter, the draw and discard
  * piles, the Held slot (whether the turn player is holding a card, always face
  * down), the last move in words, every player's hand, who is still peeking, who
  * knocked, and the totals, with the round scores beside them in the reveal.
@@ -48,6 +48,9 @@ export function Table(props: {
   return (
     <main className="table">
       <header className="table-top">
+        <p className="table-round">
+          Round {view.round} of {view.roundCount}
+        </p>
         <h1 className="table-status">{status}</h1>
         <MoveLine move={view.lastMove} players={players} />
       </header>

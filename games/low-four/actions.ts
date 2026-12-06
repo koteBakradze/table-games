@@ -8,6 +8,7 @@ import type { LowFourAction, LowFourPlayerState, LowFourState } from "./types";
 import { legalActions } from "./rules";
 import { discardHeld, drawCard, swapHeld, takeDiscard } from "./turn";
 import { knock } from "./round-end";
+import { nextRound } from "./next-round";
 
 /** Fixed message on purpose: an error must never carry state or card values. */
 const ILLEGAL = "Illegal action";
@@ -27,7 +28,8 @@ function withPlayer(state: LowFourState, seat: Seat, player: LowFourPlayerState)
 /**
  * Returns the state after `seat` takes `action`. Throws if the action is not legal for that seat right now.
  *
- * `rng` is used only to shuffle the discards under the top one into a new draw pile when the draw pile runs out.
+ * `rng` is used only to shuffle the discards under the top one into a new draw pile when the draw pile runs out,
+ * and to shuffle the full deck for the next round's deal.
  */
 export function apply(state: LowFourState, seat: Seat, action: LowFourAction, rng: Rng): LowFourState {
   if (!legalActions(state, seat).some((legal) => sameAction(legal, action))) {
@@ -55,6 +57,8 @@ export function apply(state: LowFourState, seat: Seat, action: LowFourAction, rn
       return discardHeld(state);
     case "knock":
       return knock(state);
+    case "nextRound":
+      return nextRound(state, rng);
     default: {
       const unreachable: never = action;
       void unreachable;

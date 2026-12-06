@@ -45,8 +45,9 @@ export function legalActions(state: LowFourState, seat: Seat): LowFourAction[] {
       return actions;
     }
     case "reveal":
-      // The hands shown are final. Moving on to the next round comes in a later ticket.
-      return [];
+      // The hands shown are final: no card can be taken. Any seat may move the table on.
+      // For now this is offered after the last round too; a later ticket ends the game there.
+      return [{ type: "nextRound" }];
     default: {
       const unreachable: never = state.phase;
       return unreachable;

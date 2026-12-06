@@ -21,15 +21,32 @@ export function seededRng(seed: number): Rng {
   };
 }
 
+/** The first peek of any round finished: every seat looks at its first two cards and presses Done. */
+export function finishPeek(state: LowFourState, rng: Rng): LowFourState {
+  let next = state;
+  for (let seat = 0; seat < state.players.length; seat++) {
+    next = lowFour.apply(next, seat, { type: "peek", cardIndex: 0 }, rng);
+    next = lowFour.apply(next, seat, { type: "peek", cardIndex: 1 }, rng);
+    next = lowFour.apply(next, seat, { type: "donePeeking" }, rng);
+  }
+  return next;
+}
+
 /** A new game in which every seat has looked at its first two cards and pressed Done. */
 export function afterPeek(playerCount: number, rng: Rng): LowFourState {
-  let state = lowFour.setup(playerCount, rng);
-  for (let seat = 0; seat < playerCount; seat++) {
-    state = lowFour.apply(state, seat, { type: "peek", cardIndex: 0 }, rng);
-    state = lowFour.apply(state, seat, { type: "peek", cardIndex: 1 }, rng);
-    state = lowFour.apply(state, seat, { type: "donePeeking" }, rng);
-  }
-  return state;
+  return finishPeek(lowFour.setup(playerCount, rng), rng);
+}
+
+/** The round in play ended at once: the turn seat knocks and every other seat takes a final turn. */
+export function knockToReveal(state: LowFourState, rng: Rng): LowFourState {
+  let next = lowFour.apply(state, turnSeat(state), { type: "knock" }, rng);
+  while (lowFour.hostView(next).phase !== "reveal") next = takeTurn(next, rng);
+  return next;
+}
+
+/** A new game of `playerCount` played to the reveal of its first round. */
+export function firstReveal(playerCount: number, rng: Rng): LowFourState {
+  return knockToReveal(afterPeek(playerCount, rng), rng);
 }
 
 /** The seat whose turn the big screen shows. Throws if nobody has a turn. */
@@ -59,6 +76,7 @@ export function beforeLastFinalTurn(hands: number[][], knocker: number): LowFour
     drawPile: [5, 6],
     discardPile: [4],
     turn: (knocker - 1 + seats) % seats,
+    round: 1,
     knocker,
     held: null,
     lastMove: { type: "knocked", seat: knocker },

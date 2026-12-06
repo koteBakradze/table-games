@@ -73,12 +73,12 @@ describe("final turns", () => {
     }
   }
 
-  test("no seat has a legal action in the reveal", () => {
+  test("no card can be taken in the reveal: moving on to the next round is all any seat may do", () => {
     const rng = seededRng(7);
     let state = lowFour.apply(afterPeek(3, rng), 0, KNOCK, rng);
     state = takeTurn(takeTurn(state, rng), rng);
     expect(lowFour.hostView(state).phase).toBe("reveal");
-    for (const seat of [0, 1, 2]) expect(lowFour.legalActions(state, seat)).toEqual([]);
+    for (const seat of [0, 1, 2]) expect(lowFour.legalActions(state, seat)).toEqual([{ type: "nextRound" }]);
   });
 
   test("52 cards stay in play after every action, through a draw pile refill in a final turn", () => {

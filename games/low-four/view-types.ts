@@ -39,6 +39,10 @@ export type LowFourPublicPlayer = {
 /** What the shared big screen shows. It holds hand values only in the reveal, in `revealedHands`. */
 export type LowFourHostView = {
   phase: LowFourPhase;
+  /** The round being played, counted from 1. */
+  round: number;
+  /** How many rounds a game has. */
+  roundCount: number;
   /** Whose turn it is, or null while nobody has a turn (during the first peek and the reveal). */
   turn: Seat | null;
   /** The player who knocked this round, from the knock through the reveal; null before a knock. */
@@ -68,6 +72,10 @@ export type LowFourHostView = {
 /** What one player's phone shows. It never holds another player's card values, also not in the reveal. */
 export type LowFourPlayerView = {
   phase: LowFourPhase;
+  /** The round being played, counted from 1. */
+  round: number;
+  /** How many rounds a game has. */
+  roundCount: number;
   /** The seat this view belongs to. */
   seat: Seat;
   /**
