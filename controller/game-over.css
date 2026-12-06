@@ -1,0 +1,11 @@
+/* Phone, the end of the game: the line saying who won, under the player's own total. */
+
+.reveal-result {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--accent);
+}

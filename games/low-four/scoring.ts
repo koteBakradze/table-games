@@ -3,7 +3,7 @@
 import type { Seat } from "../../shared/game";
 import type { LowFourCard, LowFourRoundScore } from "./types";
 
-/** How many rounds a game has. The game does not end after the last one yet; a later ticket ends it there. */
+/** How many rounds a game has. The game is over as the reveal of the last one begins. */
 export const ROUND_COUNT = 5;
 
 /** What a knocker's sum is multiplied by unless it is strictly lower than every other sum. */

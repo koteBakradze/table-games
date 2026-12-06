@@ -29,6 +29,8 @@ type Waiter = { type: ServerMessage["type"]; resolve: (message: ServerMessage) =
  * takes the oldest queued message of that type and leaves the others queued.
  */
 export class TestClient {
+  /** Every message received so far, in arrival order, whether or not `next` has taken it. */
+  readonly received: ServerMessage[] = [];
   private readonly queue: ServerMessage[] = [];
   private readonly waiters: Waiter[] = [];
 
@@ -72,6 +74,22 @@ export class TestClient {
     });
   }
 
+  /** How many messages of this type are queued, not yet taken by `next`. */
+  queued(type: ServerMessage["type"]): number {
+    return this.queue.filter((message) => message.type === type).length;
+  }
+
+  /**
+   * Sends text that is not a client message and waits for the `badMessage` error it gets back.
+   * The server answers each socket in order, so once it resolves, everything the server sent this
+   * client before has arrived. Use it only while no other error is queued.
+   */
+  async roundTrip(): Promise<void> {
+    this.socket.send("round trip");
+    const error = await this.next("error");
+    if (error.code !== "badMessage") throw new Error(`Expected a badMessage error, got "${error.code}"`);
+  }
+
   close(): void {
     this.socket.close();
   }
@@ -80,6 +98,7 @@ export class TestClient {
     if (typeof data !== "string") throw new Error("Expected a text frame");
     const message: unknown = JSON.parse(data);
     if (!isServerMessage(message)) throw new Error(`Not a server message: ${data}`);
+    this.received.push(message);
     const index = this.waiters.findIndex((waiter) => waiter.type === message.type);
     const waiter = index === -1 ? undefined : this.waiters.splice(index, 1)[0];
     if (waiter === undefined) this.queue.push(message);

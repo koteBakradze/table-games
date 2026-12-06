@@ -7,6 +7,7 @@
 import type { Seat } from "../../shared/game";
 import type { LowFourAction, LowFourState } from "./types";
 import { PEEK_COUNT } from "./deck";
+import { isGameOver } from "./result";
 
 /** Every action this seat may take right now. Empty if none. */
 export function legalActions(state: LowFourState, seat: Seat): LowFourAction[] {
@@ -45,9 +46,9 @@ export function legalActions(state: LowFourState, seat: Seat): LowFourAction[] {
       return actions;
     }
     case "reveal":
-      // The hands shown are final: no card can be taken. Any seat may move the table on.
-      // For now this is offered after the last round too; a later ticket ends the game there.
-      return [{ type: "nextRound" }];
+      // The hands shown are final: no card can be taken. Any seat may move the table on, except
+      // after the last round: the game is over then, and nobody may do anything.
+      return isGameOver(state) ? [] : [{ type: "nextRound" }];
     default: {
       const unreachable: never = state.phase;
       return unreachable;

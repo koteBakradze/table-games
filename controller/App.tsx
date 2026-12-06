@@ -10,6 +10,7 @@ import { Turn } from "./Turn";
 import { Hand } from "./Hand";
 import { Reveal } from "./Reveal";
 import { knockLine } from "./knockLine";
+import { resultLine } from "./resultLine";
 
 /**
  * The connection as `Join` gets it. `Join` is not about any one game: it never sends a game
@@ -46,7 +47,15 @@ export function App() {
   const notice = knockLine(view, players);
 
   if (view.phase === "reveal") {
-    return <Reveal view={view} legalActions={connection.legalActions} act={connection.act} notice={notice} />;
+    return (
+      <Reveal
+        view={view}
+        legalActions={connection.legalActions}
+        act={connection.act}
+        notice={notice}
+        result={connection.result === null ? null : resultLine(connection.result, view.seat, players)}
+      />
+    );
   }
 
   // The turn screens go only to the player whose turn it is. `Turn` relies on that: it is

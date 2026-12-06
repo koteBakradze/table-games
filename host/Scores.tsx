@@ -8,6 +8,8 @@ export type ScoreRow = {
   total: number;
   /** The player's round score, shown in the reveal only; null otherwise. */
   round: LowFourRoundScore | null;
+  /** True once the game is over if this player is a winner. */
+  winner: boolean;
 };
 
 /** One round score: the points added this round, with a mark when the knock penalty doubled them. */
@@ -24,6 +26,7 @@ function RoundScore(props: { round: LowFourRoundScore }) {
 /**
  * The totals on the big screen: each player's name and total, marking whose turn it is.
  * In the reveal each total has that round's score beside it, marked when it was doubled.
+ * Once the game is over the winners' rows are marked.
  */
 export function Scores(props: {
   /** One row per player, in seat order. */
@@ -45,6 +48,7 @@ export function Scores(props: {
             >
               <span className="score-name">{row.name}</span>
               {isTurn ? <span className="score-turn">Turn</span> : null}
+              {row.winner ? <span className="score-winner">Winner</span> : null}
               {row.round !== null ? <RoundScore round={row.round} /> : null}
               <span className="score-value">{row.total}</span>
             </li>

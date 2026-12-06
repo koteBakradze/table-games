@@ -1,0 +1,22 @@
+/* Host screen, the end of the game: the winners named under the heading, and the mark on their totals. */
+
+.table-winners {
+  margin: 0.3rem 0 0;
+  font-size: 1.8rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+  color: var(--accent);
+}
+
+.score-winner {
+  flex-shrink: 0;
+  padding: 0.1em 0.5em;
+  border-radius: 0.3em;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}

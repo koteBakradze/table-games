@@ -11,6 +11,7 @@ import { MAX_PLAYERS, MIN_PLAYERS, setup } from "./setup";
 import { legalActions } from "./rules";
 import { apply } from "./actions";
 import { hostView, playerView } from "./view";
+import { result } from "./result";
 
 /** The Low Four game module. `id` is the game id the host screen opens a room for. */
 export const lowFour: GameModule<LowFourState, LowFourAction, LowFourPlayerView, LowFourHostView> = {
@@ -23,8 +24,5 @@ export const lowFour: GameModule<LowFourState, LowFourAction, LowFourPlayerView,
   apply,
   playerView,
   hostView,
-  // A round can end in the reveal and be scored, but a game cannot end yet: the last round comes in a later ticket.
-  result() {
-    return null;
-  },
+  result,
 };

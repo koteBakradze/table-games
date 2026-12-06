@@ -1,0 +1,64 @@
+// A whole game of random legal play, through the assembled Low Four module only.
+
+import { describe, expect, test } from "bun:test";
+import type { Rng } from "../../shared/game";
+import { lowFour } from "./index";
+import type { LowFourState } from "./types";
+import { seededRng } from "./test-helpers";
+
+/** Far more moves than any game of random play needs; reaching it means the game never ended. */
+const MAX_MOVES = 20000;
+
+/** The seats that may act right now, judged only from the big screen's view of the table. */
+function seatsThatMayAct(state: LowFourState): number[] {
+  const host = lowFour.hostView(state);
+  if (lowFour.result(state) !== null) return [];
+  switch (host.phase) {
+    case "peeking":
+      return host.players.filter((player) => !player.donePeeking).map((player) => player.seat);
+    case "playing":
+      return host.turn === null ? [] : [host.turn];
+    case "reveal":
+      return host.players.map((player) => player.seat);
+  }
+}
+
+/** One item of `items` picked with `rng`. */
+function pick<T>(items: readonly T[], rng: Rng): T {
+  const item = items[Math.floor(rng() * items.length)];
+  if (item === undefined) throw new Error("Nothing to pick from");
+  return item;
+}
+
+/** Plays random legal moves until the result is non-null. Returns the end state and the round of each reveal seen. */
+function playRandomGame(playerCount: number, seed: number): { state: LowFourState; reveals: number[] } {
+  const rng = seededRng(seed);
+  let state = lowFour.setup(playerCount, rng);
+  const reveals: number[] = [];
+  for (let move = 0; move < MAX_MOVES && lowFour.result(state) === null; move++) {
+    const allowed = seatsThatMayAct(state);
+    const seats = lowFour.hostView(state).players.map((player) => player.seat);
+    const offered = seats.filter((seat) => lowFour.legalActions(state, seat).length > 0);
+    // Never an action for the wrong seat, and always one for every right seat.
+    expect(offered).toEqual(allowed);
+    const seat = pick(offered, rng);
+    const wasReveal = lowFour.hostView(state).phase === "reveal";
+    state = lowFour.apply(state, seat, pick(lowFour.legalActions(state, seat), rng), rng);
+    const host = lowFour.hostView(state);
+    if (!wasReveal && host.phase === "reveal") reveals.push(host.round);
+  }
+  return { state, reveals };
+}
+
+describe("a whole game of random legal play", () => {
+  for (const playerCount of [2, 3, 4]) {
+    test(`with ${playerCount} players ends with a result after 5 rounds, never offering an action to the wrong seat`, () => {
+      const { state, reveals } = playRandomGame(playerCount, 100 + playerCount);
+      const result = lowFour.result(state);
+      expect(reveals).toEqual([1, 2, 3, 4, 5]);
+      expect(result).not.toBeNull();
+      expect(result?.scores).toEqual(lowFour.hostView(state).players.map((player) => player.score));
+      for (let seat = 0; seat < playerCount; seat++) expect(lowFour.legalActions(state, seat)).toEqual([]);
+    });
+  }
+});

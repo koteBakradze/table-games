@@ -1,3 +1,4 @@
+import type { GameResult } from "../shared/game";
 import type { LobbyPlayer } from "../shared/messages";
 import type { LowFourHostView } from "../games/low-four/types";
 import { Card } from "./Card";
@@ -6,6 +7,7 @@ import { MoveLine } from "./MoveLine";
 import { Scores } from "./Scores";
 import type { ScoreRow } from "./Scores";
 import { nameOf } from "./names";
+import { winnersLine } from "./winnersLine";
 
 /** The outline shown where a pile has no cards. */
 function EmptyPile() {
@@ -17,16 +19,19 @@ function EmptyPile() {
  * piles, the Held slot (whether the turn player is holding a card, always face
  * down), the last move in words, every player's hand, who is still peeking, who
  * knocked, and the totals, with the round scores beside them in the reveal.
+ * Once the game is over the final reveal names the winner or winners.
  * The only card values it ever shows are the top of the discard pile and, in the
  * reveal, the hands.
  */
 export function Table(props: {
   /** The public table view from the server. */
   view: LowFourHostView;
+  /** The result once the game is over, or null while it runs. */
+  result: GameResult | null;
   /** The lobby's players, used only for names and the away mark. */
   players: LobbyPlayer[];
 }) {
-  const { view, players } = props;
+  const { view, result, players } = props;
   const peeking = view.phase === "peeking";
 
   // After a knock the heading itself is the final-turns notice, so no line is added to the table.
@@ -36,13 +41,15 @@ export function Table(props: {
       : view.knocker === null
         ? `${nameOf(players, view.turn)}'s turn`
         : `Final turns: ${nameOf(players, view.turn)}'s turn`;
-  const status = peeking ? "Look at two of your cards" : view.phase === "reveal" ? "Round over" : turnWords;
+  const revealWords = result === null ? "Round over" : "Game over";
+  const status = peeking ? "Look at two of your cards" : view.phase === "reveal" ? revealWords : turnWords;
 
   const rows: ScoreRow[] = view.players.map((hand) => ({
     seat: hand.seat,
     name: nameOf(players, hand.seat),
     total: hand.score,
     round: view.roundScores?.[hand.seat] ?? null,
+    winner: result?.winners.includes(hand.seat) ?? false,
   }));
 
   return (
@@ -52,6 +59,11 @@ export function Table(props: {
           Round {view.round} of {view.roundCount}
         </p>
         <h1 className="table-status">{status}</h1>
+        {result === null ? null : (
+          <p className="table-winners" role="status">
+            {winnersLine(result, players)}
+          </p>
+        )}
         <MoveLine move={view.lastMove} players={players} />
       </header>
 

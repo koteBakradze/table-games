@@ -1,4 +1,5 @@
 // The phone screen for the reveal: the round is over and the player's own hand lies face up.
+// After the last round it is also the end of the game and says who won.
 
 import type { LowFourAction, LowFourPlayerView } from "../games/low-four/types";
 import { Card } from "./Card";
@@ -6,8 +7,9 @@ import { Card } from "./Card";
 /**
  * The reveal on the phone. It shows this player's own hand as the view's `revealedHand` holds
  * it, their round score and their total; the other hands and scores are on the big screen. Any
- * player may press "Next round" to deal the next round for the whole table. It decides nothing
- * about the rules: the button can be pressed only when the server lists that action.
+ * player may press "Next round" to deal the next round for the whole table. Once the game is over
+ * it says who won instead. It decides nothing about the rules: the button is shown only when the
+ * server lists that action, so the final reveal has none.
  */
 export function Reveal(props: {
   /** This player's private view. */
@@ -18,8 +20,10 @@ export function Reveal(props: {
   act: (action: LowFourAction) => void;
   /** Who knocked, in words, or null. */
   notice: string | null;
+  /** Who won, in words, once the game is over; null while it runs. */
+  result: string | null;
 }) {
-  const { view, legalActions, act, notice } = props;
+  const { view, legalActions, act, notice, result } = props;
   // `revealedHand` is always present in the reveal; the face-down hand is only a safe fallback.
   const cards = view.revealedHand ?? view.hand;
   const total = view.players[view.seat]?.score ?? 0;
@@ -29,7 +33,7 @@ export function Reveal(props: {
   // The hand is one row of four, as during play, so the button fits under it on a short phone.
   return (
     <main className="peek">
-      <h1 className="peek-title">Round {view.round} over</h1>
+      <h1 className="peek-title">{result === null ? `Round ${view.round} over` : "Game over"}</h1>
       <p className="peek-hint" role="status">
         {notice === null ? "Your cards" : `${notice}. Your cards:`}
       </p>
@@ -45,9 +49,16 @@ export function Reveal(props: {
         </p>
       ) : null}
       <p className="reveal-total">Total {total}</p>
-      <button className="reveal-next" type="button" disabled={!canMoveOn} onClick={() => act({ type: "nextRound" })}>
-        Next round
-      </button>
+      {result === null ? null : (
+        <p className="reveal-result" role="status">
+          {result}
+        </p>
+      )}
+      {canMoveOn ? (
+        <button className="reveal-next" type="button" onClick={() => act({ type: "nextRound" })}>
+          Next round
+        </button>
+      ) : null}
     </main>
   );
 }

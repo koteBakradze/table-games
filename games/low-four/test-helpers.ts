@@ -65,10 +65,11 @@ export function takeTurn(state: LowFourState, rng: Rng): LowFourState {
 
 /**
  * A state built by hand just before the last final turn: every seat holds the hand given for it,
- * `knocker` has knocked, and the seat before the knocker is to play. Built by hand because some
- * hands a rule needs cannot be dealt (the deck has two 0s, so no hand of four 0s).
+ * `knocker` has knocked in round `round` (1 unless given), every total is 0, and the seat before
+ * the knocker is to play. Built by hand because some hands a rule needs cannot be dealt (the deck
+ * has two 0s, so no hand of four 0s), and a tie in the totals is impractical to reach by play.
  */
-export function beforeLastFinalTurn(hands: number[][], knocker: number): LowFourState {
+export function beforeLastFinalTurn(hands: number[][], knocker: number, round = 1): LowFourState {
   const seats = hands.length;
   return {
     phase: "playing",
@@ -76,16 +77,16 @@ export function beforeLastFinalTurn(hands: number[][], knocker: number): LowFour
     drawPile: [5, 6],
     discardPile: [4],
     turn: (knocker - 1 + seats) % seats,
-    round: 1,
+    round,
     knocker,
     held: null,
     lastMove: { type: "knocked", seat: knocker },
   };
 }
 
-/** The round with these hands and this knocker, played through its last final turn into the reveal, the hands unchanged. */
-export function revealOf(hands: number[][], knocker: number): LowFourState {
-  return takeTurn(beforeLastFinalTurn(hands, knocker), seededRng(1));
+/** Round `round` (1 unless given) with these hands and this knocker, played through its last final turn into the reveal, the hands unchanged. */
+export function revealOf(hands: number[][], knocker: number, round = 1): LowFourState {
+  return takeTurn(beforeLastFinalTurn(hands, knocker, round), seededRng(1));
 }
 
 /**
