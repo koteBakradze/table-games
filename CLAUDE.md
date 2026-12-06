@@ -2,7 +2,7 @@
 
 An AirConsole-style board game platform. One big host screen shows the table; players scan a QR code and their phone becomes a minimal private controller. Everything runs locally on one laptop over the same Wi-Fi. The first game is Low Four, the builder's own card game in the traditional Golf and Cambio family. Later games must also be the builder's own designs or traditional games, never a copy of a published one.
 
-Low Four in short: four face-down cards each, two peeked at the start, then on each turn draw or take the discard and swap it in or discard it. Memory is the game: cards stay face down. Built so far: the lobby, the deal, the first peek, and turns. Still to come, each tracked as a GitHub issue: ending the round and scoring (issue #3), then card abilities (issue #2).
+Low Four in short: four face-down cards each, two peeked at the start, then on each turn draw or take the discard and swap it in or discard it, or knock to end the round. Memory is the game: cards stay face down. Built so far: the lobby, the deal, the first peek, turns, the knock and final turns, the reveal, and round scores and totals. Still to come, each tracked as a GitHub issue: the rest of milestone #3 (spec #14: next round #20, the end of the game #21 after the server-test prefactor #16, then play again #22), then card abilities (milestone #2).
 
 ## Stack
 
@@ -62,8 +62,8 @@ Accounts or login, matchmaking, bots, licensed art, cloud deployment, working ar
 
 - Install dependencies: `bun install`
 - Type check: `bun run typecheck`
-- Run the tests: `bun test` (one file: `bun test games/low-four/turn.test.ts`)
-- Start the server: `bun run dev`, then open http://localhost:3000 for the host screen. Restart it by hand after changing a server file; the pages reload themselves.
+- Run the tests: `bun test` (one file: `bun test games/low-four/knock.test.ts`)
+- Start the server: `bun run dev`, then open http://localhost:3000 for the host screen. Another port: set `PORT` (`$env:PORT=3001; bun run dev` in PowerShell). Restart it by hand after changing a server file; the pages reload themselves.
 
 ## Contracts
 
