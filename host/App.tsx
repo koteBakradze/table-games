@@ -33,7 +33,12 @@ export function App() {
       {connection.view === null ? (
         <Lobby lobby={connection.lobby} error={connection.error} onStart={connection.start} />
       ) : (
-        <Table view={connection.view} result={connection.result} players={connection.lobby.players} />
+        <Table
+          view={connection.view}
+          result={connection.result}
+          players={connection.lobby.players}
+          onPlayAgain={connection.start}
+        />
       )}
     </>
   );

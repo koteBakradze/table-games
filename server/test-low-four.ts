@@ -63,3 +63,23 @@ export function foreignFaces(message: unknown): number {
   const rest = Object.entries(view).filter(([key]) => key !== "hand" && key !== "held" && key !== "discardTop");
   return countFaces(Object.fromEntries(rest));
 }
+
+/**
+ * Plays the game in progress to its end, knocking on the first turn of each round, and returns
+ * the round the big screen showed at each reveal.
+ */
+export async function playGameToEnd(table: TestTable): Promise<unknown[]> {
+  const reveals: unknown[] = [];
+  for (;;) {
+    await playRoundToReveal(table);
+    reveals.push(fieldOf(table.hostView.view, "round"));
+    if (table.result !== null) return reveals;
+    await moveOn(table);
+  }
+}
+
+/** Each player's total in a view's public `players`, in seat order, or null if it has none. */
+export function totalsOf(view: unknown): unknown[] | null {
+  const players = fieldOf(view, "players");
+  return Array.isArray(players) ? players.map((player: unknown) => fieldOf(player, "score")) : null;
+}

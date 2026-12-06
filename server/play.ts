@@ -49,13 +49,22 @@ function sendChange(room: Room, game: RunningGame, wasOver: boolean): void {
   if (result !== null && !wasOver) sendToRoom(room.code, { type: "gameOver", result });
 }
 
-/** Host pressed Start. */
+/** True while the room has a game whose result is still null. */
+function inProgress(room: Room): boolean {
+  const game = running.get(room.code);
+  return game !== undefined && game.module.result(game.state) === null;
+}
+
+/**
+ * Host pressed Start, or Play again once the game is over: sets up a new game for the players
+ * currently seated, replacing a finished one. Refused while a game is in progress.
+ */
 export function handleStart(ws: ClientSocket): void {
   const attachment = ws.data.attachment;
   if (attachment === null || attachment.role !== "host") return sendError(ws, "notAllowed");
   const room = getRoom(attachment.roomCode);
   if (room === undefined) return sendError(ws, "roomNotFound");
-  if (room.started) return sendError(ws, "gameAlreadyStarted");
+  if (inProgress(room)) return sendError(ws, "gameAlreadyStarted");
   const module = getGame(room.gameId);
   if (module === undefined) return sendError(ws, "unknownGame");
   const playerCount = room.players.length;

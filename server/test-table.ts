@@ -85,8 +85,13 @@ async function readNewViews(table: TestTable): Promise<void> {
   }
 }
 
-/** The big screen presses Start; resolves once every client has its first view. */
+/**
+ * The big screen presses Start, or Play again once a game is over; resolves once every client has
+ * the first view of the new game. The results of a finished game are cleared first.
+ */
 export async function startGame(table: TestTable): Promise<void> {
+  table.result = null;
+  for (const phone of table.phones) phone.result = null;
   table.host.send({ type: "start" });
   await readNewViews(table);
 }

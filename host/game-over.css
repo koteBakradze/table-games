@@ -20,3 +20,15 @@
   font-weight: 700;
   text-transform: uppercase;
 }
+
+/* The Play again button under the winners line: the Start button's look, a little smaller. */
+.play-again {
+  display: flex;
+  justify-content: center;
+  margin: 0.5rem 0 0;
+}
+
+.start-button.play-again-button {
+  font-size: 1.2rem;
+  padding: 0.4em 1.5em;
+}

@@ -19,7 +19,7 @@ function EmptyPile() {
  * piles, the Held slot (whether the turn player is holding a card, always face
  * down), the last move in words, every player's hand, who is still peeking, who
  * knocked, and the totals, with the round scores beside them in the reveal.
- * Once the game is over the final reveal names the winner or winners.
+ * Once the game is over the final reveal names the winner or winners and offers Play again.
  * The only card values it ever shows are the top of the discard pile and, in the
  * reveal, the hands.
  */
@@ -30,9 +30,13 @@ export function Table(props: {
   result: GameResult | null;
   /** The lobby's players, used only for names and the away mark. */
   players: LobbyPlayer[];
+  /** Starts a new game with the same players; offered on the final reveal only. */
+  onPlayAgain: () => void;
 }) {
-  const { view, result, players } = props;
+  const { view, result, players, onPlayAgain } = props;
   const peeking = view.phase === "peeking";
+  // The final reveal: the only place Play again is offered.
+  const gameOver = result !== null && view.phase === "reveal";
 
   // After a knock the heading itself is the final-turns notice, so no line is added to the table.
   const turnWords =
@@ -64,6 +68,13 @@ export function Table(props: {
             {winnersLine(result, players)}
           </p>
         )}
+        {gameOver ? (
+          <p className="play-again">
+            <button className="start-button play-again-button" type="button" onClick={onPlayAgain}>
+              Play again
+            </button>
+          </p>
+        ) : null}
         <MoveLine move={view.lastMove} players={players} />
       </header>
 
