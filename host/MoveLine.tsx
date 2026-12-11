@@ -20,6 +20,14 @@ function wordsFor(move: LowFourMove, players: LobbyPlayer[]): string {
       return `${name} discarded the drawn card`;
     case "knocked":
       return `${name} knocked`;
+    case "usedAbility":
+      return `${name} used ${move.ability.toUpperCase()}`;
+    case "peeked":
+      return `${name} looked at one of their own cards`;
+    case "spied":
+      return `${name} spied on ${nameOf(players, move.target)}`;
+    case "swappedWith":
+      return `${name} swapped a card with ${nameOf(players, move.target)}`;
     default: {
       // The type check fails here if a move type is added and not given words.
       const unreachable: never = move;

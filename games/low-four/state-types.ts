@@ -39,6 +39,15 @@ export type LowFourPlayerState = {
 /** One player's round score: the points, and whether the knock penalty doubled them. */
 export type LowFourRoundScore = { points: number; doubled: boolean };
 
+/** A card the turn player looked at with PEEK or SPY: whose hand, which position, which card. */
+export type LowFourSeen = { seat: Seat; cardIndex: number; card: LowFourCard };
+
+/**
+ * Server side only: the turn player has discarded a card to use its ability and has not finished.
+ * `seen` is null until a PEEK or SPY has picked its card; a SWAP never sets it.
+ */
+export type LowFourAbilityUse = { ability: LowFourAbility; seen: LowFourSeen | null };
+
 /** Server side only: the card the turn player has taken and not yet placed, and the pile it came from. */
 export type LowFourHeldCard = { card: LowFourCard; from: LowFourPile };
 
@@ -63,6 +72,11 @@ export type LowFourState = {
    * neither pile and in no hand.
    */
   held: LowFourHeldCard | null;
+  /**
+   * The ability the turn player is using, from the discard that used it until the turn passes; null
+   * otherwise. While it is set `held` is null and the card that carried the ability is the discard top.
+   */
+  usingAbility: LowFourAbilityUse | null;
   /** The most recent turn move, kept until the next one replaces it. Null until the first move. */
   lastMove: LowFourMove | null;
 };

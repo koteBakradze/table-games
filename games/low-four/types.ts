@@ -11,16 +11,17 @@
  * - `./state-types`: the cards and the full server-side state (the state is never sent to a client).
  * - `./view-types`: what the big screen and each phone are sent.
  *
- * Hidden information rule: a card value reaches a client in exactly four places:
+ * Hidden information rule: a card value reaches a client in exactly five places:
  * `LowFourPlayerView.hand` (that player's own cards, only while they are peeking at
  * them), `LowFourPlayerView.held` (the card that player has taken this turn, sent to
- * that player alone), `discardTop` (public) and the reveal. The reveal is the phase a
+ * that player alone), `LowFourPlayerView.usingAbility.seen` (the one card a PEEK or SPY just
+ * showed, to its user alone), `discardTop` (public) and the reveal. The reveal is the phase a
  * round ends in, and only in that phase `LowFourHostView.revealedHands` holds every
  * hand (public) and `LowFourPlayerView.revealedHand` holds that player's own hand; a
  * phone is never sent another player's hand. Nothing else in a view holds a card
- * value: `LowFourMove` and `LowFourHostView.holding` hold none. A later milestone that
- * adds another place (a spy ability) must add it as an explicit, documented field
- * rather than widening an existing one.
+ * value: `LowFourMove` and `LowFourHostView.holding` hold none. A later change that
+ * adds another place must add it as an explicit, documented field rather than widening
+ * an existing one.
  *
  * Round scores are sums of whole hands, so they follow the same rule as the hands: present
  * only in the reveal, every seat's on the big screen (`LowFourHostView.roundScores`) and only
