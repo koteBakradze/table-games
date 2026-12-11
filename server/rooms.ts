@@ -94,6 +94,21 @@ export function rejoinRoom(room: Room, token: PlayerToken): JoinResult {
   return { ok: true, seat: existing.seat, rejoined: true };
 }
 
+/**
+ * Removes the player in `seat` and moves the later seats up by one, so seats stay 0, 1, 2...
+ * Returns false, changing nothing, if the game has started or the seat is empty.
+ */
+export function removeSeat(room: Room, seat: Seat): boolean {
+  if (room.started) return false;
+  const index = room.players.findIndex((player) => player.seat === seat);
+  if (index === -1) return false;
+  room.players.splice(index, 1);
+  room.players.forEach((player, i) => {
+    player.seat = i;
+  });
+  return true;
+}
+
 export function markStarted(room: Room): void {
   room.started = true;
 }

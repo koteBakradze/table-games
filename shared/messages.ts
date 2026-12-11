@@ -55,6 +55,8 @@ export type ErrorCode =
   /** Only for `rejoin` with a token the room does not know. */
   | "notSeated"
   | "notEnoughPlayers"
+  /** `start` before the first game while a seated phone is not connected. Remove its seat or wait for it. */
+  | "playerAway"
   | "unknownGame"
   /**
    * A message from a client in the wrong role or state, e.g. a phone sending a host-only
@@ -83,6 +85,14 @@ export type ClientMessage =
    * stays true from the first start onwards, including between games.
    */
   | { type: "start" }
+  /**
+   * host -> server: remove the player in this seat from the lobby, for a phone that cannot
+   * rejoin or a player who left. Accepted only before the first start (after it:
+   * `gameAlreadyStarted`); an empty seat is `notAllowed`. The seats after it move up by one so
+   * seats stay 0, 1, 2...; each moved phone gets a new `joined` with its new seat, and the
+   * removed phone gets a `notSeated` error. Every host and phone then gets the new lobby.
+   */
+  | { type: "removeSeat"; seat: Seat }
   /**
    * phone -> server: a player asks for a seat.
    * A token the room does not know takes the next free seat, and is only accepted before the

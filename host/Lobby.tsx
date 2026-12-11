@@ -10,8 +10,10 @@ export function Lobby(props: {
   /** Latest error text from the server, or null. */
   error: string | null;
   onStart: () => void;
+  /** Removes a seat, for a phone that cannot rejoin. Only offered before the first start. */
+  onRemoveSeat: (seat: number) => void;
 }) {
-  const { lobby, error, onStart } = props;
+  const { lobby, error, onStart, onRemoveSeat } = props;
   const missing = lobby.minPlayers - lobby.players.length;
   const canStart = missing <= 0;
   const seats = Array.from({ length: lobby.maxPlayers }, (_, seat) => seat);
@@ -41,6 +43,16 @@ export function Lobby(props: {
               <li key={seat} className={player.connected ? "seat-taken" : "seat-taken seat-away"}>
                 {player.name}
                 {player.connected ? null : " (away)"}
+                {lobby.started ? null : (
+                  <button
+                    className="seat-remove"
+                    type="button"
+                    onClick={() => onRemoveSeat(player.seat)}
+                    aria-label={`Remove ${player.name}`}
+                  >
+                    Remove
+                  </button>
+                )}
               </li>
             );
           })}

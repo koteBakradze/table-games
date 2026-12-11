@@ -180,7 +180,10 @@ export function useControllerSocket<PlayerView = unknown, Action = unknown>(): C
           goToPhase("replaced");
           return;
         }
-        // Seat, lobby and view stay as they are so the screen does not flash.
+        // The seat and lobby stay. The game view and its legal actions go: they are about to be
+        // stale, and only the fresh view the server sends after the rejoin may be acted on.
+        setView(null);
+        setLegalActions([]);
         goToPhase("connecting");
         reconnectTimer = setTimeout(() => {
           reconnectTimer = null;

@@ -83,6 +83,27 @@ export function detach(ws: ClientSocket): Attachment | null {
   return removed ? attachment : null;
 }
 
+/**
+ * Takes the phone in `seat` out of the room and moves every later seat's phone up by one, to
+ * match `removeSeat` in rooms.ts. Returns the removed phone's socket, still open but attached to
+ * nothing, or undefined if that seat had no live socket.
+ */
+export function removePlayerSeat(roomCode: RoomCode, seat: Seat): ClientSocket | undefined {
+  const room = rooms.get(roomCode);
+  if (!room) return undefined;
+  const removed = room.players.get(seat);
+  const moved = new Map<Seat, ClientSocket>();
+  for (const [oldSeat, ws] of room.players) {
+    if (oldSeat === seat) continue;
+    const newSeat = oldSeat > seat ? oldSeat - 1 : oldSeat;
+    moved.set(newSeat, ws);
+    ws.data.attachment = { role: "player", roomCode, seat: newSeat };
+  }
+  room.players = moved;
+  if (removed) removed.data.attachment = null;
+  return removed;
+}
+
 /** Seats in the room that currently have a live socket. */
 export function connectedSeats(roomCode: RoomCode): Set<Seat> {
   const room = rooms.get(roomCode);

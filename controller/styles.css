@@ -313,3 +313,18 @@ button.card:focus-visible {
   font-size: 2rem;
   color: var(--accent);
 }
+
+/* A short phone (320x480): tighter padding and gaps so the peek screen, Done included, fits without scrolling. */
+@media (max-height: 520px) {
+  .join,
+  .peek,
+  .hand {
+    gap: 0.6rem;
+    padding-top: calc(0.75rem + env(safe-area-inset-top));
+    padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  }
+
+  .peek-title {
+    font-size: 1.3rem;
+  }
+}

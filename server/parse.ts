@@ -10,6 +10,7 @@ const MAX_ROOM_CODE_LENGTH = 8;
 const MIN_TOKEN_LENGTH = 8;
 const MAX_TOKEN_LENGTH = 64;
 const MAX_NAME_LENGTH = 64;
+const MAX_SEAT = 63;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -57,6 +58,11 @@ export function parseClientMessage(raw: string | Uint8Array): ClientMessage | nu
     }
     case "start":
       return { type: "start" };
+    case "removeSeat": {
+      const seat = data.seat;
+      if (typeof seat !== "number" || !Number.isInteger(seat) || seat < 0 || seat > MAX_SEAT) return null;
+      return { type: "removeSeat", seat };
+    }
     case "join": {
       const roomCode = data.roomCode;
       const token = data.token;

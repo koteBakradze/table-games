@@ -487,3 +487,23 @@ body {
     width: auto;
   }
 }
+
+.seat-remove {
+  float: right;
+  margin-left: 0.75em;
+  padding: 0.1em 0.6em;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 400;
+  color: var(--muted);
+  background: none;
+  border: 2px solid var(--line);
+  border-radius: 0.4rem;
+  cursor: pointer;
+}
+
+.seat-remove:hover,
+.seat-remove:focus-visible {
+  color: var(--warn);
+  border-color: var(--warn);
+}
