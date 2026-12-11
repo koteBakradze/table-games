@@ -1,40 +1,21 @@
-// The generic game loop: starts a game for a room, applies players' actions and
-// sends each client only its own view. Knows no specific game; it only uses the
-// `AnyGameModule` interface. The raw game state never leaves this file.
+// The generic game loop: starts a game for a room, applies players' actions,
+// sends each client only its own view, and tells the room when the game is over.
+// Knows no specific game; it only uses the `AnyGameModule` interface. The raw
+// game state never leaves this file.
 
 import type { ClientMessageOf, RoomCode, ServerMessage } from "../shared/messages";
 import type { AnyGameModule, Seat } from "../shared/game";
 import { getRoom, markStarted, type Room } from "./rooms";
-import { send, sendToHosts, sendToSeat, type ClientSocket } from "./connections";
+import { send, sendToHosts, sendToRoom, sendToSeat, type ClientSocket } from "./connections";
 import { getGame } from "./games";
 import { sendError } from "./errors";
 import { broadcastLobby } from "./lobby";
+import { deepEqual } from "./equal";
 
 type RunningGame = { module: AnyGameModule; state: unknown };
 
 /** Running games, keyed by the room's canonical code (`room.code`). */
 const running = new Map<RoomCode, RunningGame>();
-
-function isArray(value: unknown): value is readonly unknown[] {
-  return Array.isArray(value);
-}
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-/** Deep equality for plain JSON values. Key order in objects is irrelevant. */
-function deepEqual(a: unknown, b: unknown): boolean {
-  if (a === b) return true;
-  if (isArray(a) || isArray(b)) {
-    if (!isArray(a) || !isArray(b) || a.length !== b.length) return false;
-    return a.every((item, index) => deepEqual(item, b[index]));
-  }
-  if (!isPlainObject(a) || !isPlainObject(b)) return false;
-  const keys = Object.keys(a);
-  if (keys.length !== Object.keys(b).length) return false;
-  return keys.every((key) => Object.hasOwn(b, key) && deepEqual(a[key], b[key]));
-}
 
 function hostViewMessage(game: RunningGame): ServerMessage {
   return { type: "hostView", view: game.module.hostView(game.state) };
@@ -57,13 +38,33 @@ function sendViews(room: Room, game: RunningGame): void {
   }
 }
 
-/** Host pressed Start. */
+/**
+ * Sends the views for a change to the game state (or a start), then the result as `gameOver` to
+ * the whole room if it has just become non-null. `wasOver` says whether the result was already
+ * non-null before the change; it is false for a start.
+ */
+function sendChange(room: Room, game: RunningGame, wasOver: boolean): void {
+  sendViews(room, game);
+  const result = game.module.result(game.state);
+  if (result !== null && !wasOver) sendToRoom(room.code, { type: "gameOver", result });
+}
+
+/** True while the room has a game whose result is still null. */
+function inProgress(room: Room): boolean {
+  const game = running.get(room.code);
+  return game !== undefined && game.module.result(game.state) === null;
+}
+
+/**
+ * Host pressed Start, or Play again once the game is over: sets up a new game for the players
+ * currently seated, replacing a finished one. Refused while a game is in progress.
+ */
 export function handleStart(ws: ClientSocket): void {
   const attachment = ws.data.attachment;
   if (attachment === null || attachment.role !== "host") return sendError(ws, "notAllowed");
   const room = getRoom(attachment.roomCode);
   if (room === undefined) return sendError(ws, "roomNotFound");
-  if (room.started) return sendError(ws, "gameAlreadyStarted");
+  if (inProgress(room)) return sendError(ws, "gameAlreadyStarted");
   const module = getGame(room.gameId);
   if (module === undefined) return sendError(ws, "unknownGame");
   const playerCount = room.players.length;
@@ -74,7 +75,7 @@ export function handleStart(ws: ClientSocket): void {
   running.set(room.code, game);
   markStarted(room);
   broadcastLobby(room);
-  sendViews(room, game);
+  sendChange(room, game, false);
 }
 
 /** A phone sent a game action. */
@@ -92,6 +93,7 @@ export function handleAction(ws: ClientSocket, message: ClientMessageOf<"action"
   // The server's own copy of the action is applied, never the client's object.
   const matched = legal[index];
 
+  const wasOver = game.module.result(game.state) !== null;
   let next: unknown;
   try {
     next = game.module.apply(game.state, seat, matched, Math.random);
@@ -99,10 +101,13 @@ export function handleAction(ws: ClientSocket, message: ClientMessageOf<"action"
     return sendError(ws, "illegalAction");
   }
   game.state = next;
-  sendViews(room, game);
+  sendChange(room, game, wasOver);
 }
 
-/** Sends this socket the current view for its role, if its room has a game in progress. Does nothing otherwise. */
+/**
+ * Sends this socket the current view for its role, if its room has a game, followed by the result
+ * as `gameOver` if that game is over. Does nothing if the room has no game.
+ */
 export function sendCurrentView(ws: ClientSocket): void {
   const attachment = ws.data.attachment;
   if (attachment === null) return;
@@ -114,4 +119,6 @@ export function sendCurrentView(ws: ClientSocket): void {
   } else {
     send(ws, playerViewMessage(game, attachment.seat));
   }
+  const result = game.module.result(game.state);
+  if (result !== null) send(ws, { type: "gameOver", result });
 }

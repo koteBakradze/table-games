@@ -1,0 +1,11 @@
+/* Host screen, round after round: the counter above the heading, as in "Round 2 of 5". */
+
+.table-round {
+  margin: 0 0 0.2rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}

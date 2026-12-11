@@ -2,7 +2,7 @@
 
 An AirConsole-style board game platform. One big host screen shows the table; players scan a QR code and their phone becomes a minimal private controller. Everything runs locally on one laptop over the same Wi-Fi. The first game is Low Four, the builder's own card game in the traditional Golf and Cambio family. Later games must also be the builder's own designs or traditional games, never a copy of a published one.
 
-Low Four in short: four face-down cards each, two peeked at the start, then on each turn draw or take the discard and swap it in or discard it. Memory is the game: cards stay face down. Built so far: the lobby, the deal, the first peek, and turns. Still to come, each tracked as a GitHub issue: ending the round and scoring (issue #3), then card abilities (issue #2).
+Low Four in short: four face-down cards each, two peeked at the start, then on each turn draw or take the discard and swap it in or discard it, or knock to end the round. Memory is the game: cards stay face down. Built so far: the lobby, the deal, the first peek, turns, the knock and final turns, the reveal, and round scores and totals. Still to come, each tracked as a GitHub issue: the rest of milestone #3 (spec #14: next round #20, the end of the game #21 after the server-test prefactor #16, then play again #22), then card abilities (milestone #2).
 
 ## Stack
 
@@ -37,7 +37,7 @@ Work follows the Matt Pocock skills flow. Specs and tickets live in GitHub Issue
 
 1. **Idea to tickets.** A new feature starts with `/grill-with-docs`, which settles the open decisions and records terms in `GLOSSARY.md` and hard-to-reverse decisions in `docs/adr/`. Then `/to-spec` and `/to-tickets` in the same session.
 2. **Build one ticket at a time** with `/implement`, in a fresh session per ticket. Small work that needs no spec can be implemented directly.
-3. **Build behaviour test-first.** Use Bun's built-in runner (`bun test`); add no other test framework. A test file sits next to the file it covers as `<name>.test.ts`. The pure game modules under `games/` and the server's room and view logic are tested; screens are checked by hand in the browser. Acceptance checks are: passing tests, a clean type check, and the server booting.
+3. **Build behaviour test-first.** Use Bun's built-in runner (`bun test`); add no other test framework. A test file is named for the behaviour it checks (`knock.test.ts`, `next-round.test.ts`) and sits beside the code it goes through: a game test goes through the assembled game module only, and a server test goes through the real WebSocket. The pure game modules under `games/` and the server's room and view logic are tested; screens are checked by hand in the browser. Acceptance checks are: passing tests, a clean type check, and the server booting.
 4. **Review before done.** Finished work gets `/code-review` against these conventions and the ticket.
 5. **Contracts change on purpose.** `shared/` holds the message types and the game module interface. They change only through a ticket written for that change, never as a side effect of another ticket.
 6. **Small files.** Each file does one thing. A file growing past roughly 150 lines is a sign it should be split; say so rather than pushing on.
@@ -62,8 +62,8 @@ Accounts or login, matchmaking, bots, licensed art, cloud deployment, working ar
 
 - Install dependencies: `bun install`
 - Type check: `bun run typecheck`
-- Run the tests: `bun test` (one file: `bun test games/low-four/turn.test.ts`)
-- Start the server: `bun run dev`, then open http://localhost:3000 for the host screen. Restart it by hand after changing a server file; the pages reload themselves.
+- Run the tests: `bun test` (one file: `bun test games/low-four/knock.test.ts`)
+- Start the server: `bun run dev`, then open http://localhost:3000 for the host screen. Another port: set `PORT` (`$env:PORT=3001; bun run dev` in PowerShell). Restart it by hand after changing a server file; the pages reload themselves.
 
 ## Contracts
 

@@ -7,6 +7,7 @@
 import type { Seat } from "../../shared/game";
 import type { LowFourAction, LowFourState } from "./types";
 import { PEEK_COUNT } from "./deck";
+import { isGameOver } from "./result";
 
 /** Every action this seat may take right now. Empty if none. */
 export function legalActions(state: LowFourState, seat: Seat): LowFourAction[] {
@@ -26,14 +27,16 @@ export function legalActions(state: LowFourState, seat: Seat): LowFourAction[] {
     }
     case "playing": {
       // Only the seat whose turn it is may act. Holding nothing: take the top of either pile
-      // that is not empty. Holding a card: swap it into any position of the own hand. A card
-      // from the draw pile may be discarded instead; a card from the discard pile may not.
+      // that is not empty, or knock if nobody has knocked this round. Holding a card: swap it
+      // into any position of the own hand. A card from the draw pile may be discarded instead;
+      // a card from the discard pile may not.
       if (seat !== state.turn) return [];
       const held = state.held;
       const actions: LowFourAction[] = [];
       if (held === null) {
         if (state.drawPile.length > 0) actions.push({ type: "draw" });
         if (state.discardPile.length > 0) actions.push({ type: "takeDiscard" });
+        if (state.knocker === null) actions.push({ type: "knock" });
         return actions;
       }
       for (let i = 0; i < player.hand.length; i++) {
@@ -42,6 +45,10 @@ export function legalActions(state: LowFourState, seat: Seat): LowFourAction[] {
       if (held.from === "draw") actions.push({ type: "discard" });
       return actions;
     }
+    case "reveal":
+      // The hands shown are final: no card can be taken. Any seat may move the table on, except
+      // after the last round: the game is over then, and nobody may do anything.
+      return isGameOver(state) ? [] : [{ type: "nextRound" }];
     default: {
       const unreachable: never = state.phase;
       return unreachable;

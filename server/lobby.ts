@@ -14,16 +14,16 @@ import {
   sendToRoom,
   type ClientSocket,
 } from "./connections";
-import { joinUrl, localAddress } from "./address";
+import { roomJoinUrl } from "./address";
 import { getGame } from "./games";
-import { FALLBACK_MAX_PLAYERS, FALLBACK_MIN_PLAYERS, PORT } from "./config";
+import { FALLBACK_MAX_PLAYERS, FALLBACK_MIN_PLAYERS } from "./config";
 import { sendError } from "./errors";
 
 /** Sends the current lobby to every host and phone attached to the room. */
 export function broadcastLobby(room: Room): void {
   sendToRoom(room.code, {
     type: "lobby",
-    lobby: toLobby(room, joinUrl(localAddress(), PORT, room.code), connectedSeats(room.code)),
+    lobby: toLobby(room, roomJoinUrl(room.code), connectedSeats(room.code)),
   });
 }
 

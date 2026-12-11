@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CLOSE_REPLACED, WS_PATH } from "../shared/messages";
 import type { ClientMessage, Lobby, RoomCode, ServerMessage } from "../shared/messages";
-import type { Seat } from "../shared/game";
+import type { GameResult, Seat } from "../shared/game";
 import { getToken } from "./token";
 
 export type ControllerPhase =
@@ -26,6 +26,8 @@ export type ControllerConnection<PlayerView, Action> = {
   view: PlayerView | null;
   /** What this player may do right now. Empty until a view arrives. */
   legalActions: Action[];
+  /** The result of the game shown in `view` once it is over; null while it runs. */
+  result: GameResult | null;
   /** Text of the most recent error from the server, null if none. */
   error: string | null;
   /** Asks for a seat under this name. */
@@ -72,6 +74,7 @@ export function useControllerSocket<PlayerView = unknown, Action = unknown>(): C
   const [lobby, setLobby] = useState<Lobby | null>(null);
   const [view, setView] = useState<PlayerView | null>(null);
   const [legalActions, setLegalActions] = useState<Action[]>([]);
+  const [result, setResult] = useState<GameResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const socketRef = useRef<WebSocket | null>(null);
   // Mirrors `phase` so the message handler can branch on the current phase.
@@ -94,6 +97,7 @@ export function useControllerSocket<PlayerView = unknown, Action = unknown>(): C
       setSeat(null);
       setView(null);
       setLegalActions([]);
+      setResult(null);
       setLobby(null);
     };
 
@@ -121,6 +125,8 @@ export function useControllerSocket<PlayerView = unknown, Action = unknown>(): C
         case "playerView":
           setView(() => message.view);
           setLegalActions(message.legalActions);
+          // A `gameOver` always comes straight after the view it belongs to, so a view alone means no result.
+          setResult(null);
           setError(null);
           break;
         case "error":
@@ -146,6 +152,9 @@ export function useControllerSocket<PlayerView = unknown, Action = unknown>(): C
           break;
         case "hostView":
           // Not for phones.
+          break;
+        case "gameOver":
+          setResult(message.result);
           break;
       }
     };
@@ -205,5 +214,5 @@ export function useControllerSocket<PlayerView = unknown, Action = unknown>(): C
     send(socketRef.current, { type: "action", action });
   }, []);
 
-  return { phase, roomCode, seat, lobby, view, legalActions, error, join, act };
+  return { phase, roomCode, seat, lobby, view, legalActions, result, error, join, act };
 }

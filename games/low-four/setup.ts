@@ -1,6 +1,6 @@
 /**
- * Builds the starting Low Four state: shuffles the deck, deals the hands and turns
- * over the first discard.
+ * Deals a Low Four round: shuffles the full deck, deals the hands and turns over the
+ * first discard. Used for the starting state and for every later round.
  *
  * Pure: no I/O, no timers; all randomness comes from the `rng` argument.
  */
@@ -27,15 +27,9 @@ function takeTop(pile: LowFourCard[]): LowFourCard {
 }
 
 /**
- * The starting state for `playerCount` players, seated 0 to `playerCount - 1`.
- *
- * Each player is dealt `HAND_SIZE` face-down cards, one card at a time, round
- * by round, so a hand's position order is the order its cards were dealt. The
- * next card starts the discard pile and the rest is the draw pile.
- *
- * The game starts in the "peeking" phase. Seat 0 (the first seat) takes the
- * first turn; views show the turn as null until the peek ends. Nobody holds a
- * card yet and no move has been made: `held` and `lastMove` start as null.
+ * The starting state for `playerCount` players, seated 0 to `playerCount - 1`:
+ * round 1 dealt as `dealRound` describes, every total 0, so seat 0 (the first
+ * seat) takes the first turn.
  *
  * Throws if `playerCount` is not an integer from `MIN_PLAYERS` to `MAX_PLAYERS`.
  */
@@ -43,22 +37,42 @@ export function setup(playerCount: number, rng: Rng): LowFourState {
   if (!Number.isInteger(playerCount) || playerCount < MIN_PLAYERS || playerCount > MAX_PLAYERS) {
     throw new Error(BAD_PLAYER_COUNT);
   }
+  return dealRound(1, new Array<number>(playerCount).fill(0), rng);
+}
 
+/**
+ * A freshly dealt `round` (counted from 1) for one player per entry of `totals`, each keeping
+ * the total given for its seat.
+ *
+ * The full 52-card deck is shuffled and each player is dealt `HAND_SIZE` face-down cards, one
+ * card at a time, round the table, so a hand's position order is the order its cards were
+ * dealt. The next card starts the discard pile and the rest is the draw pile.
+ *
+ * The round starts in the "peeking" phase. Seat (round - 1) modulo the player count takes the
+ * first turn; views show the turn as null until the peek ends. Nobody holds a card, no move has
+ * been made, nobody has knocked and nobody has a round score: `held`, `lastMove`, `knocker` and
+ * every `roundScore` start as null.
+ */
+export function dealRound(round: number, totals: readonly number[], rng: Rng): LowFourState {
   // `shuffle` returns a new array that this function owns, so taking cards from it is safe.
   const drawPile = shuffle(buildDeck(), rng);
 
   // Every player gets its own fresh `hand` and `peeked` arrays.
-  const players: LowFourPlayerState[] = [];
-  for (let seat = 0; seat < playerCount; seat++) {
-    players.push({ hand: [], peeked: [], donePeeking: false, score: 0 });
-  }
+  const players: LowFourPlayerState[] = totals.map((score) => ({
+    hand: [],
+    peeked: [],
+    donePeeking: false,
+    score,
+    roundScore: null,
+  }));
 
-  // Each round appends one card to every hand in seat order, so round N fills position N.
+  // Each pass appends one card to every hand in seat order, so pass N fills position N.
   for (let position = 0; position < HAND_SIZE; position++) {
     for (const player of players) player.hand.push(takeTop(drawPile));
   }
 
   const discardPile: LowFourCard[] = [takeTop(drawPile)];
+  const turn = (round - 1) % players.length;
 
-  return { phase: "peeking", players, drawPile, discardPile, turn: 0, held: null, lastMove: null };
+  return { phase: "peeking", players, drawPile, discardPile, turn, round, knocker: null, held: null, lastMove: null };
 }

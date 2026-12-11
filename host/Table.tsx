@@ -1,16 +1,13 @@
-import type { Seat } from "../shared/game";
+import type { GameResult } from "../shared/game";
 import type { LobbyPlayer } from "../shared/messages";
 import type { LowFourHostView } from "../games/low-four/types";
 import { Card } from "./Card";
+import { Hands } from "./Hands";
 import { MoveLine } from "./MoveLine";
 import { Scores } from "./Scores";
 import type { ScoreRow } from "./Scores";
-
-/** The name shown for a seat: the lobby player's name, or a numbered fallback when there is none. */
-function nameOf(players: LobbyPlayer[], seat: Seat): string {
-  const player = players.find((p) => p.seat === seat);
-  return player === undefined ? `Player ${seat + 1}` : player.name;
-}
+import { nameOf } from "./names";
+import { winnersLine } from "./winnersLine";
 
 /** The outline shown where a pile has no cards. */
 function EmptyPile() {
@@ -18,37 +15,66 @@ function EmptyPile() {
 }
 
 /**
- * The big shared screen once a Low Four game has started: the draw and discard
+ * The big shared screen once a Low Four game has started: the round counter, the draw and discard
  * piles, the Held slot (whether the turn player is holding a card, always face
- * down), the last move in words, every player's hand face down, who is still
- * peeking, and the scores.
- * The only card value it ever shows is the top of the discard pile.
+ * down), the last move in words, every player's hand, who is still peeking, who
+ * knocked, and the totals, with the round scores beside them in the reveal.
+ * Once the game is over the final reveal names the winner or winners and offers Play again.
+ * The only card values it ever shows are the top of the discard pile and, in the
+ * reveal, the hands.
  */
 export function Table(props: {
   /** The public table view from the server. */
   view: LowFourHostView;
+  /** The result once the game is over, or null while it runs. */
+  result: GameResult | null;
   /** The lobby's players, used only for names and the away mark. */
   players: LobbyPlayer[];
+  /** Starts a new game with the same players; offered on the final reveal only. */
+  onPlayAgain: () => void;
 }) {
-  const { view, players } = props;
+  const { view, result, players, onPlayAgain } = props;
   const peeking = view.phase === "peeking";
+  // The final reveal: the only place Play again is offered.
+  const gameOver = result !== null && view.phase === "reveal";
 
-  const status = peeking
-    ? "Look at two of your cards"
-    : view.turn !== null
-      ? `${nameOf(players, view.turn)}'s turn`
-      : "Low Four";
+  // After a knock the heading itself is the final-turns notice, so no line is added to the table.
+  const turnWords =
+    view.turn === null
+      ? "Low Four"
+      : view.knocker === null
+        ? `${nameOf(players, view.turn)}'s turn`
+        : `Final turns: ${nameOf(players, view.turn)}'s turn`;
+  const revealWords = result === null ? "Round over" : "Game over";
+  const status = peeking ? "Look at two of your cards" : view.phase === "reveal" ? revealWords : turnWords;
 
   const rows: ScoreRow[] = view.players.map((hand) => ({
     seat: hand.seat,
     name: nameOf(players, hand.seat),
-    score: hand.score,
+    total: hand.score,
+    round: view.roundScores?.[hand.seat] ?? null,
+    winner: result?.winners.includes(hand.seat) ?? false,
   }));
 
   return (
     <main className="table">
       <header className="table-top">
+        <p className="table-round">
+          Round {view.round} of {view.roundCount}
+        </p>
         <h1 className="table-status">{status}</h1>
+        {result === null ? null : (
+          <p className="table-winners" role="status">
+            {winnersLine(result, players)}
+          </p>
+        )}
+        {gameOver ? (
+          <p className="play-again">
+            <button className="start-button play-again-button" type="button" onClick={onPlayAgain}>
+              Play again
+            </button>
+          </p>
+        ) : null}
         <MoveLine move={view.lastMove} players={players} />
       </header>
 
@@ -74,34 +100,7 @@ export function Table(props: {
         </div>
       </section>
 
-      <section className="table-hands" aria-label="Hands">
-        {view.players.map((hand) => {
-          const away = players.some((p) => p.seat === hand.seat && !p.connected);
-          return (
-            <div
-              key={hand.seat}
-              className={view.turn === hand.seat ? "table-hand table-hand-turn" : "table-hand"}
-            >
-              <h2 className="table-hand-name">
-                {nameOf(players, hand.seat)}
-                {away ? " (away)" : null}
-              </h2>
-              <div className="table-hand-cards">
-                {Array.from({ length: hand.cardCount }, (_, index) => (
-                  <Card key={index} face={null} />
-                ))}
-              </div>
-              {peeking ? (
-                hand.donePeeking ? (
-                  <p className="table-hand-status table-hand-ready">Ready</p>
-                ) : (
-                  <p className="table-hand-status">Peeking…</p>
-                )
-              ) : null}
-            </div>
-          );
-        })}
-      </section>
+      <Hands view={view} players={players} />
 
       <Scores rows={rows} turn={view.turn} />
     </main>

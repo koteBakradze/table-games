@@ -3,6 +3,7 @@
 
 import { networkInterfaces } from "node:os";
 import type { RoomCode } from "../shared/messages";
+import { DEFAULT_PORT } from "./port";
 
 /** Name fragments of virtual or irrelevant adapters that may also hold private addresses. */
 const SKIPPED_NAME_PARTS = [
@@ -62,4 +63,17 @@ export function localAddress(): string {
 /** e.g. joinUrl("192.168.1.20", 3000, "KTRB") === "http://192.168.1.20:3000/play?room=KTRB" */
 export function joinUrl(host: string, port: number, roomCode: RoomCode): string {
   return `http://${host}:${port}/play?room=${encodeURIComponent(roomCode)}`;
+}
+
+/** The port the server is actually listening on. Set once by `startServer`. */
+let listeningPort = DEFAULT_PORT;
+
+/** Call once the server listens, with the port it really got (not 0). */
+export function setListeningPort(port: number): void {
+  listeningPort = port;
+}
+
+/** The join URL for a room, on this laptop's LAN address and the port the server listens on. */
+export function roomJoinUrl(roomCode: RoomCode): string {
+  return joinUrl(localAddress(), listeningPort, roomCode);
 }

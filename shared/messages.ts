@@ -2,7 +2,7 @@
 // browser clients (the host big screen and the phone controller).
 // Messages are JSON objects forming discriminated unions on `type`.
 
-import type { Seat } from "./game";
+import type { GameResult, Seat } from "./game";
 
 /** Path the server accepts WebSocket upgrades on. */
 export const WS_PATH = "/ws";
@@ -47,7 +47,10 @@ export type ErrorCode =
   | "badMessage" // not valid JSON or not a known message
   | "roomNotFound"
   | "roomFull"
-  /** A token the room does not know tried to `join` after the start, or `start` was sent again. */
+  /**
+   * A token the room does not know tried to `join` after the first start, or `start` was sent
+   * while a game is in progress (its result is still null). `start` after game over is accepted.
+   */
   | "gameAlreadyStarted"
   /** Only for `rejoin` with a token the room does not know. */
   | "notSeated"
@@ -73,12 +76,17 @@ export type ClientMessage =
    * everything runs on a trusted home network.
    */
   | { type: "resumeRoom"; roomCode: RoomCode }
-  // host -> server: the host pressed start once enough players are seated
+  /**
+   * host -> server: the host pressed start once enough players are seated. Also accepted again
+   * once the running game's result is non-null: it sets up a new game with the players currently
+   * seated. Refused with `gameAlreadyStarted` while a game is in progress. The lobby's `started`
+   * stays true from the first start onwards, including between games.
+   */
   | { type: "start" }
   /**
    * phone -> server: a player asks for a seat.
    * A token the room does not know takes the next free seat, and is only accepted before the
-   * game has started (otherwise `gameAlreadyStarted`, or `roomFull` when no seat is free).
+   * first start (otherwise `gameAlreadyStarted`, or `roomFull` when no seat is free).
    * A token the room already knows is treated exactly like `rejoin` at any time, before or
    * after the start; before the start the given name replaces the old one, after the start the
    * name is ignored.
@@ -115,6 +123,13 @@ export type ServerMessage<HostView = unknown, PlayerView = unknown, Action = unk
    * `join` with a known token).
    */
   | { type: "playerView"; view: PlayerView; legalActions: Action[] }
+  /**
+   * server -> the host and every phone attached to the room: the game module's result. Sent when
+   * the result first becomes non-null, straight after the `hostView` and `playerView` messages
+   * for that same change, and again to any host or phone that attaches (via `resumeRoom`,
+   * `rejoin`, or `join` with a known token) while the game is over, straight after its view.
+   */
+  | { type: "gameOver"; result: GameResult }
   /**
    * server -> only the client whose message was rejected. `message` is human-readable text for
    * display and must never contain a token or any player's private information.

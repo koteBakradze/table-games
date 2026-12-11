@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { WS_PATH } from "../shared/messages";
 import type { ClientMessage, Lobby, ServerMessage } from "../shared/messages";
+import type { GameResult } from "../shared/game";
 
 export type HostConnection<HostView> = {
   /** True while the socket is open. */
@@ -12,6 +13,8 @@ export type HostConnection<HostView> = {
   lobby: Lobby | null;
   /** Latest host view of the game, null until the game has started. */
   view: HostView | null;
+  /** The result of the game shown in `view` once it is over; null while it runs. */
+  result: GameResult | null;
   /** Text of the most recent error from the server, null if none. Cleared when a lobby or view arrives. */
   error: string | null;
   /** Asks the server to start the game. */
@@ -67,6 +70,7 @@ export function useHostSocket<HostView = unknown>(gameId: string): HostConnectio
   const [connected, setConnected] = useState(false);
   const [lobby, setLobby] = useState<Lobby | null>(null);
   const [view, setView] = useState<HostView | null>(null);
+  const [result, setResult] = useState<GameResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const socketRef = useRef<WebSocket | null>(null);
 
@@ -93,7 +97,9 @@ export function useHostSocket<HostView = unknown>(gameId: string): HostConnectio
           storeRoom(message.lobby.roomCode);
           break;
         case "hostView":
+          // A `gameOver` always comes straight after the view it belongs to, so a view alone means no result.
           setView(message.view);
+          setResult(null);
           setError(null);
           break;
         case "error":
@@ -102,10 +108,14 @@ export function useHostSocket<HostView = unknown>(gameId: string): HostConnectio
             forgetRoom();
             setLobby(null);
             setView(null);
+            setResult(null);
             send(socket, { type: "createRoom", gameId });
           } else {
             setError(message.message);
           }
+          break;
+        case "gameOver":
+          setResult(message.result);
           break;
         default:
           // `joined` and `playerView` are for phones, not the host.
@@ -163,5 +173,5 @@ export function useHostSocket<HostView = unknown>(gameId: string): HostConnectio
     send(socketRef.current, { type: "start" });
   }, []);
 
-  return { connected, lobby, view, error, start };
+  return { connected, lobby, view, result, error, start };
 }

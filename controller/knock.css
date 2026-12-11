@@ -1,0 +1,11 @@
+/* Phone controller, ending a round: the line of plain words under a knock (who knocked, or what a knock will do). */
+
+.knock-line {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
