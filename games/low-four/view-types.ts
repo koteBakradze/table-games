@@ -47,8 +47,8 @@ export type LowFourHostView = {
   phase: LowFourPhase;
   /** The round being played, counted from 1. */
   round: number;
-  /** How many rounds a game has. */
-  roundCount: number;
+  /** Seats from first place (lowest total) to last (highest total), once the game is over; null while it runs. */
+  ranking: Seat[] | null;
   /** Whose turn it is, or null while nobody has a turn (during the first peek and the reveal). */
   turn: Seat | null;
   /** The player who knocked this round, from the knock through the reveal; null before a knock. */
@@ -80,8 +80,8 @@ export type LowFourPlayerView = {
   phase: LowFourPhase;
   /** The round being played, counted from 1. */
   round: number;
-  /** How many rounds a game has. */
-  roundCount: number;
+  /** Seats from first place (lowest total) to last (highest total), once the game is over; null while it runs. */
+  ranking: Seat[] | null;
   /** The seat this view belongs to. */
   seat: Seat;
   /**

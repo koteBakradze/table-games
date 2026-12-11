@@ -52,11 +52,13 @@ function playRandomGame(playerCount: number, seed: number): { state: LowFourStat
 
 describe("a whole game of random legal play", () => {
   for (const playerCount of [2, 3, 4]) {
-    test(`with ${playerCount} players ends with a result after 5 rounds, never offering an action to the wrong seat`, () => {
+    test(`with ${playerCount} players ends with a result once a total passes 100, never offering an action to the wrong seat`, () => {
       const { state, reveals } = playRandomGame(playerCount, 100 + playerCount);
       const result = lowFour.result(state);
-      expect(reveals).toEqual([1, 2, 3, 4, 5]);
+      expect(reveals).toEqual(reveals.map((_, i) => i + 1));
       expect(result).not.toBeNull();
+      expect(Math.max(...(result?.scores ?? []))).toBeGreaterThan(100);
+      expect(lowFour.hostView(state).ranking).toHaveLength(playerCount);
       expect(result?.scores).toEqual(lowFour.hostView(state).players.map((player) => player.score));
       for (let seat = 0; seat < playerCount; seat++) expect(lowFour.legalActions(state, seat)).toEqual([]);
     });

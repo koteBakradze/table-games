@@ -34,10 +34,15 @@ export type LowFourPlayerState = {
   score: number;
   /** The player's latest round score, set when the reveal begins; null from the deal until then. */
   roundScore: LowFourRoundScore | null;
+  /** True once this player's total has dropped from exactly 100 to 50, which happens once per player per game. */
+  droppedFrom100: boolean;
 };
 
-/** One player's round score: the points, and whether the knock penalty doubled them. */
-export type LowFourRoundScore = { points: number; doubled: boolean };
+/**
+ * One player's round score: the points, whether the knock penalty doubled them, and whether the
+ * total reached exactly 100 this round and was cut to 50 (the points stay what the hand scored).
+ */
+export type LowFourRoundScore = { points: number; doubled: boolean; dropped: boolean };
 
 /** A card the turn player looked at with PEEK or SPY: whose hand, which position, which card. */
 export type LowFourSeen = { seat: Seat; cardIndex: number; card: LowFourCard };

@@ -21,6 +21,8 @@ export function revealedHands(state: LowFourState, seats: readonly LowFourPlayer
 export function roundScores(state: LowFourState, seats: readonly LowFourPlayerState[]): LowFourRoundScore[] | null {
   if (state.phase !== "reveal") return null;
   return seats.map((player) =>
-    player.roundScore === null ? { points: 0, doubled: false } : { points: player.roundScore.points, doubled: player.roundScore.doubled },
+    player.roundScore === null
+      ? { points: 0, doubled: false, dropped: false }
+      : { points: player.roundScore.points, doubled: player.roundScore.doubled, dropped: player.roundScore.dropped },
   );
 }

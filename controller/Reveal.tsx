@@ -27,6 +27,7 @@ export function Reveal(props: {
   // `revealedHand` is always present in the reveal; the face-down hand is only a safe fallback.
   const cards = view.revealedHand ?? view.hand;
   const total = view.players[view.seat]?.score ?? 0;
+  const place = view.ranking === null ? null : view.ranking.indexOf(view.seat) + 1;
   const round = view.roundScore;
   const canMoveOn = legalActions.some((action) => action.type === "nextRound");
 
@@ -48,7 +49,11 @@ export function Reveal(props: {
           {round.doubled ? <span className="reveal-doubled"> (doubled for the knock)</span> : null}
         </p>
       ) : null}
-      <p className="reveal-total">Total {total}</p>
+      {round?.dropped ? <p className="reveal-dropped">Exactly 100: your total dropped to 50. This happens once per game.</p> : null}
+      <p className="reveal-total">
+        Total {total}
+        {place === null ? null : ` · ${place}${place === 1 ? "st" : place === 2 ? "nd" : place === 3 ? "rd" : "th"} place${view.ranking?.length === place ? " (last)" : ""}`}
+      </p>
       {result === null ? null : (
         <p className="reveal-result" role="status">
           {result}

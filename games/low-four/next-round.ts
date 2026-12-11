@@ -12,7 +12,7 @@ const ILLEGAL = "Illegal action";
 
 /**
  * The next round, dealt afresh from all 52 cards and starting with a new first peek. Only the
- * totals carry over; the last move, the knocker, the held card and the round scores do not.
+ * totals, and who has had the drop from exactly 100, carry over; the last move, the knocker, the held card and the round scores do not.
  */
 export function nextRound(state: LowFourState, rng: Rng): LowFourState {
   if (state.phase !== "reveal") throw new Error(ILLEGAL);
@@ -20,5 +20,6 @@ export function nextRound(state: LowFourState, rng: Rng): LowFourState {
     state.round + 1,
     state.players.map((player) => player.score),
     rng,
+    state.players.map((player) => player.droppedFrom100),
   );
 }

@@ -12,7 +12,7 @@
 
 import type { Seat } from "../../shared/game";
 import { PEEK_COUNT, faceOf } from "./deck";
-import { ROUND_COUNT } from "./scoring";
+import { rankingOf } from "./ranking";
 import { revealedHands, roundScores } from "./reveal-view";
 import { abilityFor } from "./ability-view";
 import type {
@@ -101,7 +101,7 @@ export function playerView(state: LowFourState, seat: Seat): LowFourPlayerView {
   return {
     phase: state.phase,
     round: state.round,
-    roundCount: ROUND_COUNT,
+    ranking: rankingOf(state),
     seat,
     hand,
     peeksLeft: looking ? Math.max(0, PEEK_COUNT - player.peeked.length) : 0,
@@ -123,7 +123,7 @@ export function hostView(state: LowFourState): LowFourHostView {
   return {
     phase: state.phase,
     round: state.round,
-    roundCount: ROUND_COUNT,
+    ranking: rankingOf(state),
     turn: turnOf(state),
     knocker: state.knocker,
     drawCount: state.drawPile.length,

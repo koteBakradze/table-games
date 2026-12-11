@@ -53,17 +53,24 @@ export function setup(playerCount: number, rng: Rng): LowFourState {
  * been made, nobody has knocked and nobody has a round score: `held`, `lastMove`, `knocker` and
  * every `roundScore` start as null.
  */
-export function dealRound(round: number, totals: readonly number[], rng: Rng): LowFourState {
+export function dealRound(
+  round: number,
+  totals: readonly number[],
+  rng: Rng,
+  /** Seats that have already had their one drop from exactly 100 to 50; none unless given. */
+  dropped: readonly boolean[] = [],
+): LowFourState {
   // `shuffle` returns a new array that this function owns, so taking cards from it is safe.
   const drawPile = shuffle(buildDeck(), rng);
 
   // Every player gets its own fresh `hand` and `peeked` arrays.
-  const players: LowFourPlayerState[] = totals.map((score) => ({
+  const players: LowFourPlayerState[] = totals.map((score, seat) => ({
     hand: [],
     peeked: [],
     donePeeking: false,
     score,
     roundScore: null,
+    droppedFrom100: dropped[seat] ?? false,
   }));
 
   // Each pass appends one card to every hand in seat order, so pass N fills position N.

@@ -414,6 +414,24 @@ body {
   border-top: 2px solid var(--line);
 }
 
+/* The final ranking keeps one line per player in the same box: the round score is left out, and the marks are small. */
+.score-row-final {
+  gap: 0.35rem;
+  padding: 0.2rem 0;
+  font-size: 1.05rem;
+}
+
+.score-row-final .score-round {
+  display: none;
+}
+
+.score-row-final .score-winner,
+.score-row-final .score-loser {
+  margin-left: 0;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+}
+
 .score-name {
   flex: 1;
   min-width: 0;
@@ -506,4 +524,24 @@ body {
 .seat-remove:focus-visible {
   color: var(--warn);
   border-color: var(--warn);
+}
+
+.score-dropped {
+  margin-left: 0.4em;
+  font-size: 0.85em;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.score-place {
+  margin-right: 0.4em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.score-loser {
+  margin-left: 0.5em;
+  font-size: 0.85em;
+  font-weight: 700;
+  color: var(--warn);
 }

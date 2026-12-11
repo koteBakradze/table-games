@@ -69,11 +69,26 @@ export function takeTurn(state: LowFourState, rng: Rng): LowFourState {
  * the knocker is to play. Built by hand because some hands a rule needs cannot be dealt (the deck
  * has two 0s, so no hand of four 0s), and a tie in the totals is impractical to reach by play.
  */
-export function beforeLastFinalTurn(hands: number[][], knocker: number, round = 1): LowFourState {
+export function beforeLastFinalTurn(
+  hands: number[][],
+  knocker: number,
+  round = 1,
+  /** Each seat's total before this round (0 unless given). */
+  totals: number[] = [],
+  /** Seats that have already had their one drop from exactly 100 to 50. */
+  dropped: number[] = [],
+): LowFourState {
   const seats = hands.length;
   return {
     phase: "playing",
-    players: hands.map((hand) => ({ hand: [...hand], peeked: [], donePeeking: true, score: 0, roundScore: null })),
+    players: hands.map((hand, seat) => ({
+      hand: [...hand],
+      peeked: [],
+      donePeeking: true,
+      score: totals[seat] ?? 0,
+      roundScore: null,
+      droppedFrom100: dropped.includes(seat),
+    })),
     drawPile: [5, 6],
     discardPile: [4],
     turn: (knocker - 1 + seats) % seats,
@@ -93,7 +108,7 @@ export function beforeLastFinalTurn(hands: number[][], knocker: number, round = 
 export function holding(hands: number[][], card: number, turn = 0, from: "draw" | "discard" = "draw", knocker: number | null = null): LowFourState {
   return {
     phase: "playing",
-    players: hands.map((hand) => ({ hand: [...hand], peeked: [], donePeeking: true, score: 0, roundScore: null })),
+    players: hands.map((hand) => ({ hand: [...hand], peeked: [], donePeeking: true, score: 0, roundScore: null, droppedFrom100: false })),
     drawPile: [5, 6, 3],
     discardPile: [4],
     turn,
@@ -106,8 +121,14 @@ export function holding(hands: number[][], card: number, turn = 0, from: "draw" 
 }
 
 /** Round `round` (1 unless given) with these hands and this knocker, played through its last final turn into the reveal, the hands unchanged. */
-export function revealOf(hands: number[][], knocker: number, round = 1): LowFourState {
-  return takeTurn(beforeLastFinalTurn(hands, knocker, round), seededRng(1));
+export function revealOf(
+  hands: number[][],
+  knocker: number,
+  round = 1,
+  totals: number[] = [],
+  dropped: number[] = [],
+): LowFourState {
+  return takeTurn(beforeLastFinalTurn(hands, knocker, round, totals, dropped), seededRng(1));
 }
 
 /**
