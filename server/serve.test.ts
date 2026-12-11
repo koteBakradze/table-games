@@ -79,7 +79,8 @@ describe("a whole game where each phone knocks on the first turn of each round",
   beforeAll(async () => {
     table = await openTable(server.port, "low-four", ["Ana", "Ben"]);
     await startGame(table);
-    for (let round = 1; round <= 5; round++) {
+    // No fixed round count: the game ends when a total is above 100, so play until the result arrives.
+    for (let round = 1; round <= 200; round++) {
       await playRoundToReveal(table);
       reveals.push(fieldOf(table.hostView.view, "round"));
       if (table.result !== null) break;
@@ -95,9 +96,12 @@ describe("a whole game where each phone knocks on the first turn of each round",
     table.close();
   });
 
-  test("gameOver reaches the big screen and both phones after the fifth round, with one score per seat", async () => {
-    expect(reveals).toEqual([1, 2, 3, 4, 5]);
-    expect(earlyGameOvers).toEqual(new Array<number>(12).fill(0));
+  test("gameOver reaches the big screen and both phones only once a total is above 100, with one score per seat", async () => {
+    expect(reveals).toEqual(reveals.map((_, i) => i + 1));
+    expect(reveals.length).toBeGreaterThan(1);
+    expect(earlyGameOvers.every((count) => count === 0)).toBe(true);
+    expect(earlyGameOvers).toHaveLength((reveals.length - 1) * 3);
+    expect(Math.max(...(table.result?.scores ?? []))).toBeGreaterThan(100);
     const totals = fieldOf(table.hostView.view, "players");
     expect(Array.isArray(totals) ? totals.map((player) => fieldOf(player, "score")) : null).toEqual([...(table.result?.scores ?? [])]);
     expect(table.result?.scores).toHaveLength(2);
@@ -112,7 +116,7 @@ describe("a whole game where each phone knocks on the first turn of each round",
   test("no message sent to a phone before a reveal contains another seat's card values", () => {
     for (const phone of table.phones) {
       const beforeReveal = phone.client.received.filter((message) => fieldOf(fieldOf(message, "view"), "phase") !== "reveal");
-      expect(beforeReveal.length).toBeGreaterThan(50);
+      expect(beforeReveal.length).toBeGreaterThan(20);
       for (const message of beforeReveal) expect(foreignFaces(message)).toBe(0);
     }
   });

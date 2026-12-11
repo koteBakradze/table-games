@@ -95,7 +95,8 @@ describe("playing again once a game is over", () => {
 
   test("the second game plays to its end and gameOver reaches every client once more", async () => {
     const reveals = await playGameToEnd(table);
-    expect(reveals).toEqual([1, 2, 3, 4, 5]);
+    expect(reveals).toEqual(reveals.map((_, i) => i + 1));
+    expect(Math.max(...(table.result?.scores ?? []))).toBeGreaterThan(100);
     expect<unknown>(table.result?.scores).toEqual(totalsOf(table.hostView.view));
     for (const phone of table.phones) expect(phone.result).toEqual(table.result);
     for (const client of [table.host, ...table.phones.map((phone) => phone.client)]) {

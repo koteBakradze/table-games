@@ -328,3 +328,10 @@ button.card:focus-visible {
     font-size: 1.3rem;
   }
 }
+
+.reveal-dropped {
+  margin: 0;
+  font-size: 0.95rem;
+  text-align: center;
+  color: var(--accent);
+}

@@ -22,26 +22,26 @@ describe("round scores", () => {
   test("a knocker with the strictly lowest sum scores the plain sum and is not flagged as doubled", () => {
     const state = revealOf([[9, 9, 9, 9], [1, 2, 3, 4], [5, 5, 5, 5]], 1);
     expect(roundScores(state)).toEqual([
-      { points: 36, doubled: false },
-      { points: 10, doubled: false },
-      { points: 20, doubled: false },
+      { points: 36, doubled: false, dropped: false },
+      { points: 10, doubled: false, dropped: false },
+      { points: 20, doubled: false, dropped: false },
     ]);
   });
 
   test("a knocker tied for lowest scores double and is flagged", () => {
     const state = revealOf([[1, 2, 3, 4], [4, 3, 2, 1], [9, 9, 9, 9]], 0);
     expect(roundScores(state)).toEqual([
-      { points: 20, doubled: true },
-      { points: 10, doubled: false },
-      { points: 36, doubled: false },
+      { points: 20, doubled: true, dropped: false },
+      { points: 10, doubled: false, dropped: false },
+      { points: 36, doubled: false, dropped: false },
     ]);
   });
 
   test("a knocker beaten by another player scores double and is flagged", () => {
     const state = revealOf([[1, 1, 1, 1], [5, 5, 5, 5]], 1);
     expect(roundScores(state)).toEqual([
-      { points: 4, doubled: false },
-      { points: 40, doubled: true },
+      { points: 4, doubled: false, dropped: false },
+      { points: 40, doubled: true, dropped: false },
     ]);
   });
 
@@ -49,8 +49,8 @@ describe("round scores", () => {
     // No deal holds four 0s (the deck has two); the rule is checked on a hand-built table.
     const state = revealOf([[0, 0, 0, 0], [0, 0, 0, 0]], 0);
     expect(roundScores(state)).toEqual([
-      { points: 0, doubled: true },
-      { points: 0, doubled: false },
+      { points: 0, doubled: true, dropped: false },
+      { points: 0, doubled: false, dropped: false },
     ]);
   });
 
@@ -60,7 +60,7 @@ describe("round scores", () => {
     const rng = seededRng(1);
     state = lowFour.apply(state, 1, { type: "draw" }, rng);
     state = lowFour.apply(state, 1, { type: "swap", cardIndex: 0 }, rng);
-    expect(roundScores(state)[1]).toEqual({ points: 12, doubled: false });
+    expect(roundScores(state)[1]).toEqual({ points: 12, doubled: false, dropped: false });
   });
 });
 

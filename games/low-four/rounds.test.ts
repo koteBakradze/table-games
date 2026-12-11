@@ -30,16 +30,18 @@ describe("rounds", () => {
     expect(firstTurns(2, 3)).toEqual([0, 1, 0]);
   });
 
-  test("both views carry the round number and the round count", () => {
+  test("both views carry the round number", () => {
     const rng = seededRng(2);
     let state = lowFour.setup(2, rng);
     for (let round = 1; round <= 3; round++) {
       const playing = finishPeek(state, rng);
       const reveal = knockToReveal(playing, rng);
       for (const moment of [state, playing, reveal]) {
-        expect(lowFour.hostView(moment)).toMatchObject({ round, roundCount: 5 });
-        for (const seat of [0, 1]) expect(lowFour.playerView(moment, seat)).toMatchObject({ round, roundCount: 5 });
+        expect(lowFour.hostView(moment)).toMatchObject({ round });
+        for (const seat of [0, 1]) expect(lowFour.playerView(moment, seat)).toMatchObject({ round });
       }
+      // A knock can take a total over 100 and end the game; there is no next round then.
+      if (lowFour.result(reveal) !== null) break;
       state = lowFour.apply(reveal, 0, NEXT, rng);
     }
   });

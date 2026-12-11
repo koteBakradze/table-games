@@ -5,7 +5,7 @@
  */
 
 import type { LowFourState } from "./types";
-import { scoreRound } from "./scoring";
+import { addRound, scoreRound } from "./scoring";
 
 /** Fixed message on purpose: an error must never carry state or card values. */
 const ILLEGAL = "Illegal action";
@@ -21,7 +21,10 @@ export function endTurn(state: LowFourState): LowFourState {
   return turn === state.knocker ? reveal(passed) : passed;
 }
 
-/** The round stops in the reveal: every seat gets its round score, added to its total at once. */
+/**
+ * The round stops in the reveal: every seat gets its round score, added to its total at once. A total
+ * of exactly 100 drops to 50 for a player who has not had that drop yet (see `addRound`).
+ */
 function reveal(state: LowFourState): LowFourState {
   const scores = scoreRound(
     state.players.map((player) => player.hand),
@@ -31,7 +34,13 @@ function reveal(state: LowFourState): LowFourState {
     const roundScore = scores[seat];
     // Cannot happen: one score per seat; satisfies noUncheckedIndexedAccess.
     if (roundScore === undefined) throw new Error(ILLEGAL);
-    return { ...player, roundScore, score: player.score + roundScore.points };
+    const added = addRound(player.score, roundScore.points, player.droppedFrom100);
+    return {
+      ...player,
+      roundScore: { ...roundScore, dropped: added.dropped },
+      score: added.total,
+      droppedFrom100: player.droppedFrom100 || added.dropped,
+    };
   });
   return { ...state, phase: "reveal", players };
 }

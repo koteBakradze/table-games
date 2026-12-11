@@ -19,7 +19,8 @@ function EmptyPile() {
  * piles, the Held slot (whether the turn player is holding a card, always face
  * down), the last move in words, every player's hand, who is still peeking, who
  * knocked, and the totals, with the round scores beside them in the reveal.
- * Once the game is over the final reveal names the winner or winners and offers Play again.
+ * Once the game is over (a total above 100) the final reveal names the winner or winners, lists everyone
+ * from first place to last, and offers Play again.
  * The only card values it ever shows are the top of the discard pile and, in the
  * reveal, the hands.
  */
@@ -54,27 +55,31 @@ export function Table(props: {
     total: hand.score,
     round: view.roundScores?.[hand.seat] ?? null,
     winner: result?.winners.includes(hand.seat) ?? false,
+    place: view.ranking === null ? null : view.ranking.indexOf(hand.seat) + 1,
+    last: view.ranking !== null && view.ranking[view.ranking.length - 1] === hand.seat,
   }));
+  // Once the game is over the rows are shown in final order, best first and the loser last.
+  const shown = view.ranking === null ? rows : view.ranking.flatMap((seat) => rows.filter((row) => row.seat === seat));
 
   return (
     <main className="table">
       <header className="table-top">
         <p className="table-round">
-          Round {view.round} of {view.roundCount}
+          Round {view.round}
         </p>
         <h1 className="table-status">{status}</h1>
         {result === null ? null : (
-          <p className="table-winners" role="status">
-            {winnersLine(result, players)}
-          </p>
+          <div className="table-end">
+            <p className="table-winners" role="status">
+              {winnersLine(result, players)}
+            </p>
+            {gameOver ? (
+              <button className="start-button play-again-button" type="button" onClick={onPlayAgain}>
+                Play again
+              </button>
+            ) : null}
+          </div>
         )}
-        {gameOver ? (
-          <p className="play-again">
-            <button className="start-button play-again-button" type="button" onClick={onPlayAgain}>
-              Play again
-            </button>
-          </p>
-        ) : null}
         <MoveLine move={view.lastMove} players={players} />
       </header>
 
@@ -102,7 +107,7 @@ export function Table(props: {
 
       <Hands view={view} players={players} />
 
-      <Scores rows={rows} turn={view.turn} />
+      <Scores rows={shown} turn={view.turn} />
     </main>
   );
 }

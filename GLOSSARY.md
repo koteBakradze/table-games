@@ -7,7 +7,7 @@ A local party platform where one big screen shows the table and each player's ph
 ### Low Four: the game and its rounds
 
 **Game**:
-A fixed series of rounds of Low Four played by the same players, ending with one or more winners.
+A series of rounds of Low Four played by the same players. It ends as the reveal of the first round in which any total is above 100, with one or more winners. There is no fixed number of rounds.
 _Avoid_: Match, session
 
 **Round**:
@@ -49,6 +49,15 @@ _Avoid_: Running score, points
 
 **Winner**:
 A player with the lowest total when the game ends. Players tied for lowest are all winners.
+
+**Limit**:
+100. A total above the limit ends the game; a total of exactly 100 does not.
+
+**Ranking**:
+The players from first place (lowest total) to last (highest total) once the game is over. The last place loses.
+
+**Drop**:
+A total of exactly 100 after a round becomes 50, automatically, once per player per game. Passing 100 on the way (101, 105) is never dropped. The round score still shows what the hand scored.
 
 ### Low Four: card abilities
 
