@@ -74,5 +74,5 @@ export function dealRound(round: number, totals: readonly number[], rng: Rng): L
   const discardPile: LowFourCard[] = [takeTop(drawPile)];
   const turn = (round - 1) % players.length;
 
-  return { phase: "peeking", players, drawPile, discardPile, turn, round, knocker: null, held: null, lastMove: null };
+  return { phase: "peeking", players, drawPile, discardPile, turn, round, knocker: null, held: null, usingAbility: null, lastMove: null };
 }

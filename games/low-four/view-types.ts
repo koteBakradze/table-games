@@ -25,6 +25,12 @@ export type LowFourSlot = LowFourCardFace | null;
 /** A held card as its holder's own phone sees it. Never built for any other client. */
 export type LowFourHeldFace = { face: LowFourCardFace; from: LowFourPile };
 
+/** A card the turn player has looked at with PEEK or SPY, as their own phone sees it. */
+export type LowFourSeenFace = { seat: Seat; cardIndex: number; face: LowFourCardFace };
+
+/** An ability in use, as its user's own phone sees it. `seen` is null until a PEEK or SPY has chosen its card. */
+export type LowFourAbilityFace = { ability: LowFourAbility; seen: LowFourSeenFace | null };
+
 /** What everyone may know about a player. It contains no card values. */
 export type LowFourPublicPlayer = {
   seat: Seat;
@@ -113,4 +119,10 @@ export type LowFourPlayerView = {
    * It lives in the view, not in the phone, so a refresh mid-turn brings the card back.
    */
   held: LowFourHeldFace | null;
+  /**
+   * The ability THIS player is using, or null. Non-null only in the view of the seat whose turn it
+   * is. `seen` holds the one card that player has just looked at with PEEK or SPY (the fifth place a card
+   * value reaches a client, again to that player alone) until they press Done and the turn passes.
+   */
+  usingAbility: LowFourAbilityFace | null;
 };

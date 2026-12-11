@@ -49,3 +49,25 @@ _Avoid_: Running score, points
 
 **Winner**:
 A player with the lowest total when the game ends. Players tied for lowest are all winners.
+
+### Low Four: card abilities
+
+**Ability**:
+A power printed on a card: PEEK on 7 and 8, SPY on 9 and 10, SWAP on 11 and 12. It happens only when the card was drawn from the draw pile and is then discarded: a card taken from the discard pile, or swapped into the hand, never uses its ability.
+_Avoid_: Power, action card, effect
+
+**Use** (an ability):
+Discarding a drawn ability card to make its ability happen. The player chooses the card (and player) it applies to, then the turn passes. To **skip** an ability is to discard the card with the plain Discard instead.
+
+**Peek** (ability):
+Look at one of your own face-down cards. It goes back face down afterwards.
+
+**Spy** (ability):
+Look at one face-down card of another player, which stays where it is.
+_Avoid_: Look, scout
+
+**Swap** (ability):
+Trade one of your cards with one of another player's, unseen by anyone. It is not the basic turn move of swapping the held card into your hand, which has no word on any card.
+_Avoid_: Exchange
+
+The table sees who used which ability and on whom, never which card positions.

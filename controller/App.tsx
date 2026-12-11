@@ -61,7 +61,7 @@ export function App() {
   // The turn screens go only to the player whose turn it is. `Turn` relies on that: it is
   // unmounted every time the turn passes, so the player's next turn starts fresh.
   if (view.phase === "playing" && view.turn === view.seat) {
-    return <Turn view={view} legalActions={connection.legalActions} act={connection.act} notice={notice} />;
+    return <Turn view={view} legalActions={connection.legalActions} act={connection.act} notice={notice} players={players} />;
   }
   return <Hand view={view} players={players} notice={notice} />;
 }

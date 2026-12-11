@@ -6,6 +6,7 @@
  */
 
 import type { Seat } from "../../shared/game";
+import type { LowFourAbility } from "./state-types";
 
 /** One of the two piles a turn starts by taking a card from. */
 export type LowFourPile = "draw" | "discard";
@@ -28,6 +29,24 @@ export type LowFourAction =
   | { type: "swap"; cardIndex: number }
   /** Put the card you hold face up on the discard pile and end your turn. Legal only while the card you hold came from the draw pile. */
   | { type: "discard" }
+  /**
+   * Discard the drawn card face up AND use the ability printed on it (peek, spy or swap). Legal only
+   * while the card you hold came from the draw pile and has an ability. Skipping the ability is the
+   * plain `discard`. The turn then waits for the ability's own choice, below.
+   */
+  | { type: "useAbility" }
+  /** PEEK: look at one of your own cards. `cardIndex` is a position in your hand. */
+  | { type: "abilityPeek"; cardIndex: number }
+  /** SPY: look at one card of another player's hand. `seat` is that player, `cardIndex` a position in their hand. */
+  | { type: "abilitySpy"; seat: Seat; cardIndex: number }
+  /**
+   * SWAP: trade one of your cards with one of another player's, without looking at either.
+   * `cardIndex` is a position in your hand, `seat` the other player, `targetIndex` a position in their hand.
+   * It is the whole ability: the turn then passes.
+   */
+  | { type: "abilitySwap"; cardIndex: number; seat: Seat; targetIndex: number }
+  /** Finish a PEEK or SPY once you have looked at the card; the turn then passes. */
+  | { type: "doneAbility" }
   /**
    * End the round instead of taking a card; it is your whole turn. Every other player then gets one
    * final turn. Legal on your turn while you hold nothing and nobody has knocked this round.
@@ -58,4 +77,12 @@ export type LowFourMove =
   /** `seat` put the card they had drawn face up on the discard pile; it is now its top. */
   | { type: "discarded"; seat: Seat }
   /** `seat` knocked: the round ends once every other player has had one more turn. */
-  | { type: "knocked"; seat: Seat };
+  | { type: "knocked"; seat: Seat }
+  /** `seat` discarded the drawn card to use its ability (it is now the top of the discard pile). */
+  | { type: "usedAbility"; seat: Seat; ability: LowFourAbility }
+  /** `seat` looked at one of their own cards. Which one is not public. */
+  | { type: "peeked"; seat: Seat }
+  /** `seat` looked at a card of player `target`. Which card is not public. */
+  | { type: "spied"; seat: Seat; target: Seat }
+  /** `seat` traded one of their cards with one of player `target`'s, unseen. Which cards is not public. */
+  | { type: "swappedWith"; seat: Seat; target: Seat };

@@ -8,6 +8,8 @@ import type { Seat } from "../../shared/game";
 import type { LowFourAction, LowFourState } from "./types";
 import { PEEK_COUNT } from "./deck";
 import { isGameOver } from "./result";
+import { abilityOf } from "./deck";
+import { abilityActions } from "./ability-rules";
 
 /** Every action this seat may take right now. Empty if none. */
 export function legalActions(state: LowFourState, seat: Seat): LowFourAction[] {
@@ -31,6 +33,7 @@ export function legalActions(state: LowFourState, seat: Seat): LowFourAction[] {
       // into any position of the own hand. A card from the draw pile may be discarded instead;
       // a card from the discard pile may not.
       if (seat !== state.turn) return [];
+      if (state.usingAbility !== null) return abilityActions(state);
       const held = state.held;
       const actions: LowFourAction[] = [];
       if (held === null) {
@@ -42,7 +45,11 @@ export function legalActions(state: LowFourState, seat: Seat): LowFourAction[] {
       for (let i = 0; i < player.hand.length; i++) {
         actions.push({ type: "swap", cardIndex: i });
       }
-      if (held.from === "draw") actions.push({ type: "discard" });
+      if (held.from === "draw") {
+        actions.push({ type: "discard" });
+        // Only a card drawn from the pile may use its ability; skipping it is the plain discard.
+        if (abilityOf(held.card) !== null) actions.push({ type: "useAbility" });
+      }
       return actions;
     }
     case "reveal":

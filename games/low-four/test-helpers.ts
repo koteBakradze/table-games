@@ -80,7 +80,28 @@ export function beforeLastFinalTurn(hands: number[][], knocker: number, round = 
     round,
     knocker,
     held: null,
+    usingAbility: null,
     lastMove: { type: "knocked", seat: knocker },
+  };
+}
+
+/**
+ * A state built by hand in the middle of a turn: the turn seat holds `card`, taken from `from`,
+ * the hands are as given, and nobody has knocked unless `knocker` says so. Built by hand so a test can
+ * hold exactly the card it needs.
+ */
+export function holding(hands: number[][], card: number, turn = 0, from: "draw" | "discard" = "draw", knocker: number | null = null): LowFourState {
+  return {
+    phase: "playing",
+    players: hands.map((hand) => ({ hand: [...hand], peeked: [], donePeeking: true, score: 0, roundScore: null })),
+    drawPile: [5, 6, 3],
+    discardPile: [4],
+    turn,
+    round: 1,
+    knocker,
+    held: { card, from },
+    usingAbility: null,
+    lastMove: { type: from === "draw" ? "drew" : "tookDiscard", seat: turn },
   };
 }
 

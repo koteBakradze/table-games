@@ -2,10 +2,11 @@
  * Turns the full Low Four state into what one phone, or the shared big screen, may
  * see. These two functions are the only way game state reaches a client, so
  * this is where hidden information is kept hidden. Pure; never returns a
- * reference into the state. A card value can leave the state in exactly four
+ * reference into the state. A card value can leave the state in exactly five
  * places: a player's own peeked cards during the first peek (`hand`), the card
- * the turn player holds (`held`, sent to that player alone), the top of the
- * discard pile, and the hands in the reveal (`revealedHands` on the big screen,
+ * the turn player holds (`held`, sent to that player alone), the card a PEEK or
+ * SPY just showed (`usingAbility.seen`, again to the turn player alone), the top
+ * of the discard pile, and the hands in the reveal (`revealedHands` on the big screen,
  * `revealedHand` on a player's own phone), which `./reveal-view` builds.
  */
 
@@ -13,6 +14,7 @@ import type { Seat } from "../../shared/game";
 import { PEEK_COUNT, faceOf } from "./deck";
 import { ROUND_COUNT } from "./scoring";
 import { revealedHands, roundScores } from "./reveal-view";
+import { abilityFor } from "./ability-view";
 import type {
   LowFourCardFace,
   LowFourHeldFace,
@@ -73,6 +75,14 @@ function publicMove(move: LowFourMove): LowFourMove {
       return { type: "discarded", seat: move.seat };
     case "knocked":
       return { type: "knocked", seat: move.seat };
+    case "usedAbility":
+      return { type: "usedAbility", seat: move.seat, ability: move.ability };
+    case "peeked":
+      return { type: "peeked", seat: move.seat };
+    case "spied":
+      return { type: "spied", seat: move.seat, target: move.target };
+    case "swappedWith":
+      return { type: "swappedWith", seat: move.seat, target: move.target };
     default: {
       const unreachable: never = move;
       return unreachable;
@@ -104,6 +114,7 @@ export function playerView(state: LowFourState, seat: Seat): LowFourPlayerView {
     roundScore: roundScores(state, [player])?.[0] ?? null,
     players: publicPlayers(state),
     held: heldFor(state, seat),
+    usingAbility: abilityFor(state, seat),
   };
 }
 

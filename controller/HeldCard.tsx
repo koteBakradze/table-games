@@ -26,9 +26,11 @@ export function HeldCard(props: {
 
   const canSwap = legalActions.some((action) => action.type === "swap");
   const canDiscard = legalActions.some((action) => action.type === "discard");
+  // Offered only for a card drawn from the pile that carries an ability; Discard then skips it.
+  const canUse = legalActions.some((action) => action.type === "useAbility");
 
   return (
-    <main className="hand turn-held">
+    <main className={canUse ? "hand turn-held turn-held-with-ability" : "hand turn-held"}>
       <h1 className="turn-title">You drew</h1>
       <div className="turn-held-card">
         <Card face={held.face} large label="The card you are holding" />
@@ -46,6 +48,13 @@ export function HeldCard(props: {
           Discard
         </button>
       </div>
+      {canUse ? (
+        <div className="turn-buttons">
+          <button type="button" className="turn-button turn-button-ability" onClick={() => act({ type: "useAbility" })}>
+            Use {held.face.ability}
+          </button>
+        </div>
+      ) : null}
     </main>
   );
 }
