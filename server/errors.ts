@@ -12,6 +12,7 @@ const MESSAGES: Record<ErrorCode, string> = {
   gameAlreadyStarted: "The game has already started.",
   notSeated: "You do not have a seat in this room yet. Enter your name to join.",
   notEnoughPlayers: "More players are needed to start.",
+  playerAway: "A player is away. Wait for them to come back, or remove their seat.",
   unknownGame: "This game is not available yet.",
   notAllowed: "That is not allowed right now.",
   illegalAction: "That move is not allowed right now.",

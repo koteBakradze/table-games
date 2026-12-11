@@ -73,6 +73,13 @@ export function Turn(props: {
 
   const held = view.held;
 
+  // Both flags only mean something at one point of the turn: `choosing` while a card is held,
+  // `confirmingKnock` while none is. Where they do not belong they are cleared, in case a page
+  // frozen in the background handled several views at once and this component was never
+  // unmounted between two turns of the same player.
+  if (held === null && choosing) setChoosing(false);
+  if (held !== null && confirmingKnock) setConfirmingKnock(false);
+
   // Each screen sits in a `Settle` wrapper with its own key, so whenever the screen
   // changes React unmounts the old wrapper with its screen and mounts a new one: the new
   // screen starts fresh and its `SETTLE_MS` start again. A card can only be taken on

@@ -6,7 +6,7 @@
 import type { ClientMessageOf, RoomCode, ServerMessage } from "../shared/messages";
 import type { AnyGameModule, Seat } from "../shared/game";
 import { getRoom, markStarted, type Room } from "./rooms";
-import { send, sendToHosts, sendToRoom, sendToSeat, type ClientSocket } from "./connections";
+import { connectedSeats, send, sendToHosts, sendToRoom, sendToSeat, type ClientSocket } from "./connections";
 import { getGame } from "./games";
 import { sendError } from "./errors";
 import { broadcastLobby } from "./lobby";
@@ -69,6 +69,8 @@ export function handleStart(ws: ClientSocket): void {
   if (module === undefined) return sendError(ws, "unknownGame");
   const playerCount = room.players.length;
   if (playerCount < module.minPlayers) return sendError(ws, "notEnoughPlayers");
+  // Before the first start, an away seat would never press Done; between games it can be left to rejoin.
+  if (!room.started && connectedSeats(room.code).size < playerCount) return sendError(ws, "playerAway");
   if (playerCount > module.maxPlayers) return sendError(ws, "notAllowed");
 
   const game: RunningGame = { module, state: module.setup(playerCount, Math.random) };

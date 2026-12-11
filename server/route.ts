@@ -2,7 +2,7 @@
 
 import type { ClientMessage } from "../shared/messages";
 import type { ClientSocket } from "./connections";
-import { handleCreateRoom, handleJoin, handleRejoin, handleResumeRoom } from "./lobby";
+import { handleCreateRoom, handleJoin, handleRejoin, handleRemoveSeat, handleResumeRoom } from "./lobby";
 import { handleAction, handleStart, sendCurrentView } from "./play";
 import { sendError } from "./errors";
 
@@ -38,6 +38,9 @@ export function route(ws: ClientSocket, message: ClientMessage): void {
       return;
     case "start":
       handleStart(ws);
+      return;
+    case "removeSeat":
+      handleRemoveSeat(ws, message);
       return;
     case "action":
       handleAction(ws, message);

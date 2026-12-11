@@ -19,6 +19,8 @@ export type HostConnection<HostView> = {
   error: string | null;
   /** Asks the server to start the game. */
   start: () => void;
+  /** Asks the server to remove the player in this seat from the lobby (before the first start only). */
+  removeSeat: (seat: number) => void;
 };
 
 /** Session storage on purpose: a refresh resumes the room, a new tab makes a new room. */
@@ -173,5 +175,9 @@ export function useHostSocket<HostView = unknown>(gameId: string): HostConnectio
     send(socketRef.current, { type: "start" });
   }, []);
 
-  return { connected, lobby, view, result, error, start };
+  const removeSeat = useCallback((seat: number): void => {
+    send(socketRef.current, { type: "removeSeat", seat });
+  }, []);
+
+  return { connected, lobby, view, result, error, start, removeSeat };
 }

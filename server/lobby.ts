@@ -4,13 +4,15 @@
 // public `Lobby` built by `toLobby`; a `Room` or a token is never sent.
 
 import type { ClientMessageOf } from "../shared/messages";
-import { createRoom, getRoom, joinRoom, rejoinRoom, toLobby, type Room } from "./rooms";
+import { createRoom, getRoom, joinRoom, rejoinRoom, removeSeat, toLobby, type Room } from "./rooms";
 import {
   attachHost,
   attachPlayer,
   connectedSeats,
   detach,
+  removePlayerSeat,
   send,
+  sendToSeat,
   sendToRoom,
   type ClientSocket,
 } from "./connections";
@@ -76,6 +78,23 @@ export function handleRejoin(ws: ClientSocket, message: ClientMessageOf<"rejoin"
   }
   attachPlayer(ws, room.code, result.seat);
   send(ws, { type: "joined", seat: result.seat });
+  broadcastLobby(room);
+}
+
+/** The big screen removed a seat in the lobby; see the `removeSeat` message for what everyone is told. */
+export function handleRemoveSeat(ws: ClientSocket, message: ClientMessageOf<"removeSeat">): void {
+  const attachment = ws.data.attachment;
+  if (attachment === null || attachment.role !== "host") return sendError(ws, "notAllowed");
+  const room = getRoom(attachment.roomCode);
+  if (room === undefined) return sendError(ws, "roomNotFound");
+  if (room.started) return sendError(ws, "gameAlreadyStarted");
+  if (!removeSeat(room, message.seat)) return sendError(ws, "notAllowed");
+
+  const removed = removePlayerSeat(room.code, message.seat);
+  if (removed !== undefined) sendError(removed, "notSeated");
+  for (const player of room.players) {
+    if (player.seat >= message.seat) sendToSeat(room.code, player.seat, { type: "joined", seat: player.seat });
+  }
   broadcastLobby(room);
 }
 

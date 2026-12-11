@@ -31,7 +31,12 @@ export function App() {
         </p>
       )}
       {connection.view === null ? (
-        <Lobby lobby={connection.lobby} error={connection.error} onStart={connection.start} />
+        <Lobby
+          lobby={connection.lobby}
+          error={connection.error}
+          onStart={connection.start}
+          onRemoveSeat={connection.removeSeat}
+        />
       ) : (
         <Table
           view={connection.view}
