@@ -15,7 +15,13 @@ One deal of Low Four, from the first peek to the reveal. The first turn passes o
 _Avoid_: Hand (that word means a player's cards), hole, deal
 
 **Hand**:
-The four face-down cards in front of one player.
+The face-down cards in front of one player: four at the deal, fewer after an Exchange, more after a wrong one. Never empty. A card lying face up is a Revealed card.
+
+**Exchange**:
+The basic turn move with two or more cards: holding a card (from either pile), the player picks two or more cards of their own hand and puts the held card in their hand at a place of their choice. If the picked cards all have the same value (2-2, 5-5-5, 9-9-9-9) they go to the discard pile and the hand shrinks; the held card does not have to match them. If they are not all the same it is a **wrong pick**, never refused: the picked cards stay and turn face up for everyone, the held card joins the hand face down at the end, and the turn ends. Picking one card is the ordinary swap of the held card into the hand, not an Exchange. An exchanged-in card never uses its ability.
+
+**Revealed card**:
+A card of a hand lying face up for the whole table after a wrong pick in an Exchange. It stays face up until the next deal and is not the same as the Reveal at the end of a round. A card taken from the discard pile is also face up to everyone, while it is held.
 
 **First peek**:
 The start of a round, when each player looks at two cards of their own hand.
@@ -41,7 +47,7 @@ _Avoid_: Showdown, round end screen
 ### Low Four: scoring
 
 **Round score**:
-The points one player gets for one round: the sum of the four card values in their hand, doubled for a knocker who does not have the strictly lowest sum. Lower is better.
+The points one player gets for one round: the sum of the card values in their hand (four cards, or fewer or more after exchanges), doubled for a knocker who does not have the strictly lowest sum. Lower is better.
 
 **Total**:
 The sum of a player's round scores over the game so far.
@@ -76,7 +82,6 @@ Look at one face-down card of another player, which stays where it is.
 _Avoid_: Look, scout
 
 **Swap** (ability):
-Trade one of your cards with one of another player's, unseen by anyone. It is not the basic turn move of swapping the held card into your hand, which has no word on any card.
-_Avoid_: Exchange
+Trade one of your cards with one of another player's, unseen by anyone. It is not the basic turn move of swapping the held card into your hand, which has no word on any card, and it is not the Exchange. A Revealed card that is swapped away stays face up in its new hand.
 
 The table sees who used which ability and on whom, never which card positions.

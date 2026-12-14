@@ -17,12 +17,12 @@ function EmptyPile() {
 /**
  * The big shared screen once a Low Four game has started: the round counter, the draw and discard
  * piles, the Held slot (whether the turn player is holding a card, always face
- * down), the last move in words, every player's hand, who is still peeking, who
+ * down, except a card taken from the discard pile, which is shown face up), the last move in words, every player's hand, who is still peeking, who
  * knocked, and the totals, with the round scores beside them in the reveal.
  * Once the game is over (a total above 100) the final reveal names the winner or winners, lists everyone
  * from first place to last, and offers Play again.
- * The only card values it ever shows are the top of the discard pile and, in the
- * reveal, the hands.
+ * The only card values it ever shows are the top of the discard pile, a held card taken from the
+ * discard pile, cards turned face up by a wrong exchange and, in the reveal, the hands.
  */
 export function Table(props: {
   /** The public table view from the server. */
@@ -97,7 +97,9 @@ export function Table(props: {
         </div>
         <div className="pile pile-held">
           <h2 className="pile-title">Held</h2>
-          {view.holding !== null ? (
+          {view.heldFace !== null ? (
+            <Card face={view.heldFace} />
+          ) : view.holding !== null ? (
             <Card face={null} />
           ) : (
             <div className="held-none" role="img" aria-label="No card held" />

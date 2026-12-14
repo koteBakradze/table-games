@@ -11,10 +11,12 @@
  * - `./state-types`: the cards and the full server-side state (the state is never sent to a client).
  * - `./view-types`: what the big screen and each phone are sent.
  *
- * Hidden information rule: a card value reaches a client in exactly five places:
+ * Hidden information rule: a card value reaches a client in exactly seven places:
  * `LowFourPlayerView.hand` (that player's own cards, only while they are peeking at
- * them), `LowFourPlayerView.held` (the card that player has taken this turn, sent to
- * that player alone), `LowFourPlayerView.usingAbility.seen` (the one card a PEEK or SPY just
+ * them, or once a card lies face up), `LowFourPublicPlayer.shown` (every card lying face up,
+ * after a wrong exchange; public), `LowFourPlayerView.held` (the card that player has taken this turn, sent to
+ * that player alone), `heldFace` (the held card, public, only when it came from the discard pile),
+ * `LowFourPlayerView.usingAbility.seen` (the one card a PEEK or SPY just
  * showed, to its user alone), `discardTop` (public) and the reveal. The reveal is the phase a
  * round ends in, and only in that phase `LowFourHostView.revealedHands` holds every
  * hand (public) and `LowFourPlayerView.revealedHand` holds that player's own hand; a

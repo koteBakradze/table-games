@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { Card } from "./Card";
+import { pickGridClass } from "./pickGrid";
 
 /**
- * Four large face-down cards to mark one of, a confirm button and an optional Back. Picking
+ * Large face-down cards (as many as the hand has) to mark one of, a confirm button and an optional Back. Picking
  * sends nothing: only the confirm button calls `onConfirm`, with the marked position. The marked
  * position is client-only and starts empty every time this screen appears (the parent gives each
  * stage its own key), so one stray tap can never confirm anything.
@@ -28,7 +29,7 @@ export function CardPicker(props: {
   return (
     <main className="hand turn-replace">
       <h1 className="turn-title">{title}</h1>
-      <div className="turn-pick">
+      <div className={pickGridClass(size)}>
         {cards.map((i) => (
           <Card
             key={i}

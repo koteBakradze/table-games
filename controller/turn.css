@@ -83,8 +83,8 @@
   letter-spacing: 0.05em;
 }
 
-/* A third button is on this screen, so the held card is a little smaller to keep everything on a short phone. */
-.turn-held-with-ability .turn-held-card {
+/* A second row of buttons is on this screen (Exchange, the ability, or both side by side), so the held card is a little smaller to keep everything on a short phone. */
+.turn-held-extra-row .turn-held-card {
   width: min(50%, calc(75vh - 17rem));
   width: min(50%, calc(75dvh - 17rem));
   min-width: 5rem;

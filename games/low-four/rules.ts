@@ -10,6 +10,7 @@ import { PEEK_COUNT } from "./deck";
 import { isGameOver } from "./result";
 import { abilityOf } from "./deck";
 import { abilityActions } from "./ability-rules";
+import { exchangeActions } from "./exchange-rules";
 
 /** Every action this seat may take right now. Empty if none. */
 export function legalActions(state: LowFourState, seat: Seat): LowFourAction[] {
@@ -30,8 +31,9 @@ export function legalActions(state: LowFourState, seat: Seat): LowFourAction[] {
     case "playing": {
       // Only the seat whose turn it is may act. Holding nothing: take the top of either pile
       // that is not empty, or knock if nobody has knocked this round. Holding a card: swap it
-      // into any position of the own hand. A card from the draw pile may be discarded instead;
-      // a card from the discard pile may not.
+      // into any position of the own hand, or exchange two or more cards of it for the held card
+      // (every pick is legal: a wrong one is a penalty, see `match.ts`). A card from the draw pile
+      // may be discarded instead; a card from the discard pile may not.
       if (seat !== state.turn) return [];
       if (state.usingAbility !== null) return abilityActions(state);
       const held = state.held;
@@ -45,6 +47,8 @@ export function legalActions(state: LowFourState, seat: Seat): LowFourAction[] {
       for (let i = 0; i < player.hand.length; i++) {
         actions.push({ type: "swap", cardIndex: i });
       }
+      // Two or more cards of the hand for the held card, from either pile; a loop, not a spread, for long lists.
+      for (const exchange of exchangeActions(player.hand.length)) actions.push(exchange);
       if (held.from === "draw") {
         actions.push({ type: "discard" });
         // Only a card drawn from the pile may use its ability; skipping it is the plain discard.

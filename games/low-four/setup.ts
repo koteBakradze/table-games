@@ -51,7 +51,7 @@ export function setup(playerCount: number, rng: Rng): LowFourState {
  * The round starts in the "peeking" phase. Seat (round - 1) modulo the player count takes the
  * first turn; views show the turn as null until the peek ends. Nobody holds a card, no move has
  * been made, nobody has knocked and nobody has a round score: `held`, `lastMove`, `knocker` and
- * every `roundScore` start as null.
+ * every `roundScore` start as null. Every card starts face down (`revealed` all false).
  */
 export function dealRound(
   round: number,
@@ -66,6 +66,7 @@ export function dealRound(
   // Every player gets its own fresh `hand` and `peeked` arrays.
   const players: LowFourPlayerState[] = totals.map((score, seat) => ({
     hand: [],
+    revealed: [],
     peeked: [],
     donePeeking: false,
     score,
@@ -75,7 +76,10 @@ export function dealRound(
 
   // Each pass appends one card to every hand in seat order, so pass N fills position N.
   for (let position = 0; position < HAND_SIZE; position++) {
-    for (const player of players) player.hand.push(takeTop(drawPile));
+    for (const player of players) {
+      player.hand.push(takeTop(drawPile));
+      player.revealed.push(false);
+    }
   }
 
   const discardPile: LowFourCard[] = [takeTop(drawPile)];

@@ -3,6 +3,7 @@
 
 import type { LowFourAction, LowFourHeldFace, LowFourPlayerView } from "../games/low-four/types";
 import { Card } from "./Card";
+import { handCardsClass } from "./pickGrid";
 
 /**
  * The card a Low Four player has just drawn, on the phone. It decides nothing about the
@@ -21,21 +22,24 @@ export function HeldCard(props: {
   act: (action: LowFourAction) => void;
   /** Opens the screen for choosing the card to replace. Client-only; sends nothing. */
   onSwap: () => void;
+  /** Opens the exchange screens. Client-only; sends nothing. */
+  onExchange: () => void;
 }) {
-  const { view, held, legalActions, act, onSwap } = props;
+  const { view, held, legalActions, act, onSwap, onExchange } = props;
 
   const canSwap = legalActions.some((action) => action.type === "swap");
+  const canExchange = legalActions.some((action) => action.type === "exchange");
   const canDiscard = legalActions.some((action) => action.type === "discard");
   // Offered only for a card drawn from the pile that carries an ability; Discard then skips it.
   const canUse = legalActions.some((action) => action.type === "useAbility");
 
   return (
-    <main className={canUse ? "hand turn-held turn-held-with-ability" : "hand turn-held"}>
+    <main className={canUse || canExchange ? "hand turn-held turn-held-extra-row" : "hand turn-held"}>
       <h1 className="turn-title">You drew</h1>
       <div className="turn-held-card">
         <Card face={held.face} large label="The card you are holding" />
       </div>
-      <div className="hand-cards">
+      <div className={handCardsClass(view.hand.length)}>
         {view.hand.map((slot, i) => (
           <Card key={i} face={slot} label={`Card ${i + 1} of ${view.hand.length}`} />
         ))}
@@ -48,11 +52,18 @@ export function HeldCard(props: {
           Discard
         </button>
       </div>
-      {canUse ? (
-        <div className="turn-buttons">
-          <button type="button" className="turn-button turn-button-ability" onClick={() => act({ type: "useAbility" })}>
-            Use {held.face.ability}
-          </button>
+      {canExchange || canUse ? (
+        <div className={canExchange && canUse ? "turn-buttons turn-buttons-row" : "turn-buttons"}>
+          {canExchange ? (
+            <button type="button" className="turn-button turn-button-quiet" onClick={() => onExchange()}>
+              Exchange
+            </button>
+          ) : null}
+          {canUse ? (
+            <button type="button" className="turn-button turn-button-ability" onClick={() => act({ type: "useAbility" })}>
+              Use {held.face.ability}
+            </button>
+          ) : null}
         </div>
       ) : null}
     </main>

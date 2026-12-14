@@ -9,6 +9,7 @@ import { TurnStart } from "./TurnStart";
 import { KnockConfirm } from "./KnockConfirm";
 import { HeldCard } from "./HeldCard";
 import { Replace } from "./Replace";
+import { Exchange } from "./Exchange";
 import { Settle } from "./Settle";
 import { AbilityTurn } from "./AbilityTurn";
 
@@ -42,13 +43,18 @@ export function Turn(props: {
   // and never sent, and reset the same way as `choosing`: by this component being unmounted.
   const [confirmingKnock, setConfirmingKnock] = useState(false);
 
+  // True once the player has pressed Exchange on a held card. Client-only and never sent, and
+  // reset the same way as `choosing`.
+  const [exchanging, setExchanging] = useState(false);
+
   const held = view.held;
 
-  // Both flags only mean something at one point of the turn: `choosing` while a card is held,
+  // Each flag only means something at one point of the turn: `choosing` and `exchanging` while a card is held,
   // `confirmingKnock` while none is. Where they do not belong they are cleared, in case a page
   // frozen in the background handled several views at once and this component was never
   // unmounted between two turns of the same player.
   if (held === null && choosing) setChoosing(false);
+  if (held === null && exchanging) setExchanging(false);
   if (held !== null && confirmingKnock) setConfirmingKnock(false);
 
   // Each screen sits in a `Settle` wrapper with its own key, so whenever the screen
@@ -96,16 +102,21 @@ export function Turn(props: {
     );
   }
 
-  // A card taken from the discard pile must be swapped in, so there is no way back.
+  // The exchange: its own two screens, whichever pile the card came from. Back returns to the screen before.
+  if (exchanging) {
+    return <Exchange view={view} held={held} legalActions={legalActions} act={act} onBack={() => setExchanging(false)} />;
+  }
+
+  // A card taken from the discard pile must be swapped in or exchanged, so there is no way back.
   if (held.from === "discard") {
     return (
       <Settle key="pick">
-        <Replace view={view} held={held} legalActions={legalActions} act={act} />
+        <Replace view={view} held={held} legalActions={legalActions} act={act} onExchange={() => setExchanging(true)} />
       </Settle>
     );
   }
 
-  // A card from the draw pile: Swap or Discard first, then the picker with a Back button.
+  // A card from the draw pile: Swap, Exchange or Discard first, then the picker with a Back button.
   if (choosing) {
     return (
       <Settle key="pick">
@@ -115,7 +126,7 @@ export function Turn(props: {
   }
   return (
     <Settle key="held">
-      <HeldCard view={view} held={held} legalActions={legalActions} act={act} onSwap={() => setChoosing(true)} />
+      <HeldCard view={view} held={held} legalActions={legalActions} act={act} onSwap={() => setChoosing(true)} onExchange={() => setExchanging(true)} />
     </Settle>
   );
 }

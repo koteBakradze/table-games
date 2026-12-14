@@ -23,8 +23,8 @@ function HandStatus(props: { view: LowFourHostView; hand: LowFourPublicPlayer })
 
 /**
  * Every player's hand on the big screen, with the turn player outlined and the knocker marked.
- * The cards are face down, except in the reveal, when the view holds every hand and they are
- * shown face up. It shows a card value only when the view holds one.
+ * The cards are face down, except cards lying face up after a wrong exchange and, in the reveal, when
+ * the view holds every hand and they are all shown face up. It shows a card value only when the view holds one.
  */
 export function Hands(props: {
   /** The public table view from the server. */
@@ -45,9 +45,9 @@ export function Hands(props: {
               {nameOf(players, hand.seat)}
               {away ? " (away)" : null}
             </h2>
-            <div className="table-hand-cards">
+            <div className={hand.cardCount > 4 ? "table-hand-cards table-hand-many" : "table-hand-cards"}>
               {faces === undefined
-                ? Array.from({ length: hand.cardCount }, (_, index) => <Card key={index} face={null} />)
+                ? hand.shown.map((face, index) => <Card key={index} face={face} />)
                 : faces.map((face, index) => <Card key={index} face={face} />)}
             </div>
             <HandStatus view={view} hand={hand} />

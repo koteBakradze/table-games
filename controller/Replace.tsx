@@ -4,6 +4,7 @@
 import { useState } from "react";
 import type { LowFourAction, LowFourHeldFace, LowFourPlayerView } from "../games/low-four/types";
 import { Card } from "./Card";
+import { pickGridClass } from "./pickGrid";
 
 /**
  * Choosing which own card the held card replaces. A swap is final and cannot be undone,
@@ -23,8 +24,10 @@ export function Replace(props: {
   act: (action: LowFourAction) => void;
   /** When given, a Back button is shown and calls it. Client-only; sends nothing. */
   onBack?: () => void;
+  /** When given and the server lists an exchange, an Exchange button is shown and calls it. Client-only; sends nothing. */
+  onExchange?: () => void;
 }) {
-  const { view, held, legalActions, act, onBack } = props;
+  const { view, held, legalActions, act, onBack, onExchange } = props;
 
   // The position marked for the swap. Client-only: it leaves the phone only as the
   // `cardIndex` of the swap that the Swap button sends.
@@ -41,13 +44,15 @@ export function Replace(props: {
     act({ type: "swap", cardIndex: chosen });
   }
 
+  const showExchange = onExchange !== undefined && legalActions.some((action) => action.type === "exchange");
+
   return (
     <main className="hand turn-replace">
       <h1 className="turn-title">Replace which card?</h1>
       <div className="turn-held-small">
         <Card face={held.face} label="The card you are holding" />
       </div>
-      <div className="turn-pick">
+      <div className={pickGridClass(view.hand.length)}>
         {view.hand.map((slot, i) => (
           <Card
             key={i}
@@ -60,10 +65,15 @@ export function Replace(props: {
           />
         ))}
       </div>
-      <div className={onBack === undefined ? "turn-buttons" : "turn-buttons turn-buttons-row"}>
+      <div className={onBack === undefined && !showExchange ? "turn-buttons" : "turn-buttons turn-buttons-row"}>
         {onBack !== undefined && (
           <button type="button" className="turn-button turn-button-quiet" onClick={() => onBack()}>
             Back
+          </button>
+        )}
+        {showExchange && (
+          <button type="button" className="turn-button turn-button-quiet" onClick={() => onExchange?.()}>
+            Exchange
           </button>
         )}
         <button type="button" className="turn-button" disabled={!canConfirm} onClick={sendSwap}>

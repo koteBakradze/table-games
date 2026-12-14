@@ -293,10 +293,16 @@ button.card:focus-visible {
 }
 
 .hand-cards {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 0.5rem;
   width: 100%;
+}
+
+/* Four cards fill the row, as they always did; a fifth card or more wrap onto the next row, centred. */
+.hand-cards > .card {
+  width: calc((100% - 1.5rem) / 4);
 }
 
 .hand-message {

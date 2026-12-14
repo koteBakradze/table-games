@@ -31,3 +31,24 @@
   border-radius: 0.45rem;
   border: 2px dotted var(--muted);
 }
+
+/* A hand of five cards or more: smaller cards, six to a row (the width of four ordinary cards), a second row from seven. */
+.table-hand-cards.table-hand-many {
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  max-width: 16.5rem;
+}
+
+.table-hand-many .card {
+  width: 2.5rem;
+  height: 3.6rem;
+}
+
+.table-hand-many .card-value {
+  font-size: 1.6rem;
+}
+
+.table-hand-many .card-ability {
+  margin-top: 0.1rem;
+  font-size: 0.5rem;
+}

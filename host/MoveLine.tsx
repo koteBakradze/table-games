@@ -18,6 +18,10 @@ function wordsFor(move: LowFourMove, players: LobbyPlayer[]): string {
     }
     case "discarded":
       return `${name} discarded the drawn card`;
+    case "exchanged":
+      return `${name} exchanged ${move.count} cards for ${move.from === "draw" ? "the drawn card" : "the discard"}`;
+    case "mismatched":
+      return `${name} picked cards that do not match`;
     case "knocked":
       return `${name} knocked`;
     case "usedAbility":
