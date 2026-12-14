@@ -51,14 +51,31 @@ export function lookAt(state: LowFourState, seat: number, cardIndex: number): Lo
   };
 }
 
-/** SWAP: one card of the turn player and one of another player trade places, unseen. The turn passes. */
+/**
+ * SWAP: one card of the turn player and one of another player trade places, unseen. The turn passes.
+ * A card lying face up stays face up in its new hand: the flag moves with the card.
+ */
 export function swapCards(state: LowFourState, cardIndex: number, seat: number, targetIndex: number): LowFourState {
   if (state.usingAbility?.ability !== "swap" || seat === state.turn) throw new Error(ILLEGAL);
   const mine = cardAt(state, state.turn, cardIndex);
   const theirs = cardAt(state, seat, targetIndex);
+  const myUp = state.players[state.turn]?.revealed[cardIndex] === true;
+  const theirUp = state.players[seat]?.revealed[targetIndex] === true;
   const players = state.players.map((player, i) => {
-    if (i === state.turn) return { ...player, hand: player.hand.map((c, p) => (p === cardIndex ? theirs : c)) };
-    if (i === seat) return { ...player, hand: player.hand.map((c, p) => (p === targetIndex ? mine : c)) };
+    if (i === state.turn) {
+      return {
+        ...player,
+        hand: player.hand.map((c, p) => (p === cardIndex ? theirs : c)),
+        revealed: player.revealed.map((up, p) => (p === cardIndex ? theirUp : up)),
+      };
+    }
+    if (i === seat) {
+      return {
+        ...player,
+        hand: player.hand.map((c, p) => (p === targetIndex ? mine : c)),
+        revealed: player.revealed.map((up, p) => (p === targetIndex ? myUp : up)),
+      };
+    }
     return player;
   });
   return endTurn({

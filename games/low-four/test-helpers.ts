@@ -88,6 +88,7 @@ export function beforeLastFinalTurn(
       score: totals[seat] ?? 0,
       roundScore: null,
       droppedFrom100: dropped.includes(seat),
+      revealed: hand.map(() => false),
     })),
     drawPile: [5, 6],
     discardPile: [4],
@@ -105,10 +106,26 @@ export function beforeLastFinalTurn(
  * the hands are as given, and nobody has knocked unless `knocker` says so. Built by hand so a test can
  * hold exactly the card it needs.
  */
-export function holding(hands: number[][], card: number, turn = 0, from: "draw" | "discard" = "draw", knocker: number | null = null): LowFourState {
+export function holding(
+  hands: number[][],
+  card: number,
+  turn = 0,
+  from: "draw" | "discard" = "draw",
+  knocker: number | null = null,
+  /** Per seat, the positions that lie face up (none unless given). */
+  faceUp: number[][] = [],
+): LowFourState {
   return {
     phase: "playing",
-    players: hands.map((hand) => ({ hand: [...hand], peeked: [], donePeeking: true, score: 0, roundScore: null, droppedFrom100: false })),
+    players: hands.map((hand, seat) => ({
+      hand: [...hand],
+      peeked: [],
+      donePeeking: true,
+      score: 0,
+      roundScore: null,
+      droppedFrom100: false,
+      revealed: hand.map((_, position) => faceUp[seat]?.includes(position) ?? false),
+    })),
     drawPile: [5, 6, 3],
     discardPile: [4],
     turn,

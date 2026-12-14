@@ -1,0 +1,99 @@
+/* Phone controller stylesheet for the exchange, and for hands that have grown or shrunk because of it.
+   The bundler does not keep the order of the stylesheets, so a rule that has to beat one in another file is more specific, never just later. */
+
+/* The hint line on the exchange screens. */
+.turn-hint {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.2;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* The exchange screens have the hint line, so their grids are a little narrower than the replace screen's. */
+.turn-exchange .turn-pick {
+  width: min(100%, calc(75vh - 14.5rem));
+  width: min(100%, calc(75dvh - 14.5rem));
+}
+
+/* Five or six cards use three columns, seven or more four: the rows stay few, so the screen still fits. The width grows with the columns for the same reason. */
+.turn-pick.turn-pick-many {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: min(100%, calc((75vh - 12.5rem) * 1.3));
+  width: min(100%, calc((75dvh - 12.5rem) * 1.3));
+}
+
+.turn-pick.turn-pick-lots {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  width: min(100%, calc((75vh - 12.5rem) * 1.3));
+  width: min(100%, calc((75dvh - 12.5rem) * 1.3));
+}
+
+.turn-exchange .turn-pick.turn-pick-many,
+.turn-exchange .turn-pick.turn-pick-lots {
+  width: min(100%, calc((75vh - 14.5rem) * 1.3));
+  width: min(100%, calc((75dvh - 14.5rem) * 1.3));
+}
+
+/* A short phone (320x480): no room for the hint, so the grids are as wide as the replace screen's. */
+@media (max-height: 520px) {
+  .turn-exchange .turn-hint {
+    display: none;
+  }
+
+  .turn-exchange .turn-pick {
+    width: min(100%, calc(75vh - 12.5rem));
+    width: min(100%, calc(75dvh - 12.5rem));
+  }
+
+  .turn-exchange .turn-pick.turn-pick-many,
+  .turn-exchange .turn-pick.turn-pick-lots {
+    width: min(100%, calc((75vh - 12.5rem) * 1.3));
+    width: min(100%, calc((75dvh - 12.5rem) * 1.3));
+  }
+}
+
+.turn-pick.turn-pick-many .card-value,
+.turn-pick.turn-pick-lots .card-value {
+  font-size: 2.4rem;
+}
+
+.turn-pick.turn-pick-lots .card-value {
+  font-size: 1.9rem;
+}
+
+/* The empty place for the held card: a dashed outline instead of a card. */
+button.card.card-gap {
+  color: var(--muted);
+  font-size: 2.2rem;
+  font-weight: 700;
+  background: transparent;
+  border: 3px dashed var(--border);
+}
+
+/* The held discard card everyone can see, on the phone of a player waiting for their turn. */
+.hand-held-public {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.hand-held-public .card {
+  width: 3.5rem;
+}
+
+.hand-held-public p {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* A hand of five cards or more: six small cards to a row, so one row (two for seven or more) still fits the screen. */
+.hand-cards.hand-cards-many > .card {
+  width: calc((100% - 2.5rem) / 6);
+}
+
+.hand-cards.hand-cards-many > .card .card-value {
+  font-size: 1.3rem;
+}

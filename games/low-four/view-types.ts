@@ -31,11 +31,16 @@ export type LowFourSeenFace = { seat: Seat; cardIndex: number; face: LowFourCard
 /** An ability in use, as its user's own phone sees it. `seen` is null until a PEEK or SPY has chosen its card. */
 export type LowFourAbilityFace = { ability: LowFourAbility; seen: LowFourSeenFace | null };
 
-/** What everyone may know about a player. It contains no card values. */
+/** What everyone may know about a player. Card values appear only in `shown`, for cards lying face up. */
 export type LowFourPublicPlayer = {
   seat: Seat;
   /** How many cards the player has on the table. */
   cardCount: number;
+  /**
+   * The player's cards as the whole table sees them, in position order, `cardCount` long: a face for
+   * a card lying face up (wrongly picked in an exchange, until the next deal), null for a face-down card.
+   */
+  shown: LowFourSlot[];
   /** True once the player pressed Done in the first peek. */
   donePeeking: boolean;
   /** The player's total: the sum of their round scores over the game so far. */
@@ -67,10 +72,15 @@ export type LowFourHostView = {
   /** Every player's round score, indexed by seat. Present in the reveal only; null in every other phase. */
   roundScores: LowFourRoundScore[] | null;
   /**
-   * Which pile the turn player's held card came from, or null while they hold nothing. Never the
-   * card: the big screen shows a held card face down, also when it came from the discard pile.
+   * Which pile the turn player's held card came from, or null while they hold nothing. A card taken
+   * from the draw pile is never shown here; one from the discard pile is, in `heldFace`.
    */
   holding: LowFourPile | null;
+  /**
+   * The held card's face while the turn player holds a card taken from the DISCARD pile: it is public
+   * then. Null while they hold nothing or hold a card drawn from the draw pile (that stays private).
+   */
+  heldFace: LowFourCardFace | null;
   /** The most recent turn move, or null before the first one. Holds no card value. */
   lastMove: LowFourMove | null;
 };
@@ -85,9 +95,10 @@ export type LowFourPlayerView = {
   /** The seat this view belongs to. */
   seat: Seat;
   /**
-   * This player's OWN cards in position order. A face appears only while the player is looking
-   * at that card (during the first peek, before pressing Done); otherwise null, in the reveal
-   * too: the revealed cards are in `revealedHand`.
+   * This player's OWN cards in position order. A face appears while the player is looking at that
+   * card (during the first peek, before pressing Done) and for a card lying face up for the whole
+   * table (see `LowFourPublicPlayer.shown`); otherwise null, in the reveal too: the revealed cards
+   * are in `revealedHand`.
    * A card swapped in during a turn is null here like any other: its holder saw it as `held`
    * and has to remember it, and never sees the card it replaced except as `discardTop`.
    */
@@ -119,6 +130,12 @@ export type LowFourPlayerView = {
    * It lives in the view, not in the phone, so a refresh mid-turn brings the card back.
    */
   held: LowFourHeldFace | null;
+  /**
+   * The face of the card the turn player holds when it was taken from the DISCARD pile: public, so
+   * every seat gets it, the holder too. Null otherwise. The holder's own `held` is still the way
+   * their phone learns of a card drawn from the draw pile.
+   */
+  heldFace: LowFourCardFace | null;
   /**
    * The ability THIS player is using, or null. Non-null only in the view of the seat whose turn it
    * is. `seen` holds the one card that player has just looked at with PEEK or SPY (the fifth place a card

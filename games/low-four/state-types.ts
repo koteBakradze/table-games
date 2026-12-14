@@ -26,6 +26,12 @@ export type LowFourPhase = "peeking" | "playing" | "reveal";
 export type LowFourPlayerState = {
   /** The player's face-down cards, in position order. */
   hand: LowFourCard[];
+  /**
+   * Parallel to `hand`, same length: true where that card lies face up for the whole table. A card
+   * turns face up when it is wrongly picked in an exchange, and stays so until the next deal. The
+   * flag belongs to the card: it moves with it (the SWAP ability) and leaves with it.
+   */
+  revealed: boolean[];
   /** Positions in `hand` this player has chosen to look at during the first peek. At most 2, no repeats. */
   peeked: number[];
   /** True once the player pressed Done in the first peek. */

@@ -68,11 +68,13 @@ export function swapHeld(state: LowFourState, cardIndex: number): LowFourState {
 
   const heldCard = held.card;
   const hand = player.hand.map((c, i) => (i === cardIndex ? heldCard : c));
+  // The card put in lies face down, so a face up card that was there leaves with the replaced card.
+  const revealed = player.revealed.map((up, i) => (i === cardIndex ? false : up));
   const seat = state.turn;
 
   return endTurn({
     ...state,
-    players: state.players.map((p, i) => (i === seat ? { ...player, hand } : p)),
+    players: state.players.map((p, i) => (i === seat ? { ...player, hand, revealed } : p)),
     discardPile: [...state.discardPile, replaced],
     held: null,
     lastMove: { type: "swapped", seat, cardIndex, from: held.from },

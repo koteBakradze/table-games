@@ -2,9 +2,11 @@
  * Turns the full Low Four state into what one phone, or the shared big screen, may
  * see. These two functions are the only way game state reaches a client, so
  * this is where hidden information is kept hidden. Pure; never returns a
- * reference into the state. A card value can leave the state in exactly five
- * places: a player's own peeked cards during the first peek (`hand`), the card
- * the turn player holds (`held`, sent to that player alone), the card a PEEK or
+ * reference into the state. A card value can leave the state in exactly seven
+ * places: a player's own peeked cards during the first peek (`hand`), a card lying face up
+ * (`shown` for everyone, and `hand` on its owner's phone), the card
+ * the turn player holds (`held`, sent to that player alone), the same card for everyone
+ * when it came from the discard pile (`heldFace`), the card a PEEK or
  * SPY just showed (`usingAbility.seen`, again to the turn player alone), the top
  * of the discard pile, and the hands in the reveal (`revealedHands` on the big screen,
  * `revealedHand` on a player's own phone), which `./reveal-view` builds.
@@ -15,16 +17,8 @@ import { PEEK_COUNT, faceOf } from "./deck";
 import { rankingOf } from "./ranking";
 import { revealedHands, roundScores } from "./reveal-view";
 import { abilityFor } from "./ability-view";
-import type {
-  LowFourCardFace,
-  LowFourHeldFace,
-  LowFourHostView,
-  LowFourMove,
-  LowFourPlayerView,
-  LowFourPublicPlayer,
-  LowFourSlot,
-  LowFourState,
-} from "./types";
+import { heldFaceOf, publicMove, publicPlayers } from "./public-view";
+import type { LowFourCardFace, LowFourHeldFace, LowFourHostView, LowFourPlayerView, LowFourSlot, LowFourState } from "./types";
 
 /** Whose turn it is, or null while nobody has a turn. */
 function turnOf(state: LowFourState): Seat | null {
@@ -37,18 +31,8 @@ function discardTopOf(state: LowFourState): LowFourCardFace | null {
   return top === undefined ? null : faceOf(top);
 }
 
-/** Public facts about every player, built field by field so no card value can leak. */
-function publicPlayers(state: LowFourState): LowFourPublicPlayer[] {
-  return state.players.map((player, seat) => ({
-    seat,
-    cardCount: player.hand.length,
-    donePeeking: player.donePeeking,
-    score: player.score,
-  }));
-}
-
 /**
- * The held card as `seat` may see it. This is the only place a held card's value
+ * The held card as `seat` may see it. This is the only place a card DRAWN from the draw pile
  * leaves the state, and it goes to the holder alone: the seat whose turn it is,
  * while play is under way. Every other seat, and every other phase, gets null.
  */
@@ -59,44 +43,14 @@ function heldFor(state: LowFourState, seat: Seat): LowFourHeldFace | null {
   return { face: faceOf(state.held.card), from: state.held.from };
 }
 
-/**
- * The public record of a move, rebuilt field by field. Only the fields named here can
- * reach the big screen, whatever else the state's own object might carry.
- */
-function publicMove(move: LowFourMove): LowFourMove {
-  switch (move.type) {
-    case "drew":
-      return { type: "drew", seat: move.seat };
-    case "tookDiscard":
-      return { type: "tookDiscard", seat: move.seat };
-    case "swapped":
-      return { type: "swapped", seat: move.seat, cardIndex: move.cardIndex, from: move.from };
-    case "discarded":
-      return { type: "discarded", seat: move.seat };
-    case "knocked":
-      return { type: "knocked", seat: move.seat };
-    case "usedAbility":
-      return { type: "usedAbility", seat: move.seat, ability: move.ability };
-    case "peeked":
-      return { type: "peeked", seat: move.seat };
-    case "spied":
-      return { type: "spied", seat: move.seat, target: move.target };
-    case "swappedWith":
-      return { type: "swappedWith", seat: move.seat, target: move.target };
-    default: {
-      const unreachable: never = move;
-      return unreachable;
-    }
-  }
-}
-
 /** What `seat`'s phone may see. Throws if the seat does not exist. */
 export function playerView(state: LowFourState, seat: Seat): LowFourPlayerView {
   const player = state.players[seat];
   if (player === undefined) throw new Error("Unknown seat");
   const looking = state.phase === "peeking" && !player.donePeeking;
+  // A card is shown to its owner while it is being peeked at, or when it lies face up for everyone.
   const hand: LowFourSlot[] = player.hand.map((card, position) =>
-    looking && player.peeked.includes(position) ? faceOf(card) : null,
+    (looking && player.peeked.includes(position)) || player.revealed[position] === true ? faceOf(card) : null,
   );
   return {
     phase: state.phase,
@@ -114,11 +68,12 @@ export function playerView(state: LowFourState, seat: Seat): LowFourPlayerView {
     roundScore: roundScores(state, [player])?.[0] ?? null,
     players: publicPlayers(state),
     held: heldFor(state, seat),
+    heldFace: heldFaceOf(state),
     usingAbility: abilityFor(state, seat),
   };
 }
 
-/** What the shared big screen may see. It learns which pile a held card came from, never the card, and the hands only in the reveal. */
+/** What the shared big screen may see. It learns which pile a held card came from, its face if that was the discard pile, and the hands only in the reveal. */
 export function hostView(state: LowFourState): LowFourHostView {
   return {
     phase: state.phase,
@@ -132,6 +87,7 @@ export function hostView(state: LowFourState): LowFourHostView {
     revealedHands: revealedHands(state, state.players),
     roundScores: roundScores(state, state.players),
     holding: state.phase === "playing" && state.held !== null ? state.held.from : null,
+    heldFace: heldFaceOf(state),
     lastMove: state.lastMove === null ? null : publicMove(state.lastMove),
   };
 }

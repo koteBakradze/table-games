@@ -9,6 +9,9 @@ import { seededRng } from "./test-helpers";
 /** Far more moves than any game of random play needs; reaching it means the game never ended. */
 const MAX_MOVES = 20000;
 
+/** How often random play may take an exchange when it is offered. */
+const EXCHANGE_SHARE = 0.05;
+
 /** The seats that may act right now, judged only from the big screen's view of the table. */
 function seatsThatMayAct(state: LowFourState): number[] {
   const host = lowFour.hostView(state);
@@ -43,7 +46,10 @@ function playRandomGame(playerCount: number, seed: number): { state: LowFourStat
     expect(offered).toEqual(allowed);
     const seat = pick(offered, rng);
     const wasReveal = lowFour.hostView(state).phase === "reveal";
-    state = lowFour.apply(state, seat, pick(lowFour.legalActions(state, seat), rng), rng);
+    // Exchanges are listed for every pick, mostly wrong ones that grow the hand, so random play takes one only now and then.
+    const legal = lowFour.legalActions(state, seat);
+    const plain = legal.filter((action) => action.type !== "exchange");
+    state = lowFour.apply(state, seat, pick(rng() < EXCHANGE_SHARE ? legal : plain, rng), rng);
     const host = lowFour.hostView(state);
     if (!wasReveal && host.phase === "reveal") reveals.push(host.round);
   }

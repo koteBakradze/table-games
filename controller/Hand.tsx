@@ -5,6 +5,7 @@ import type { LobbyPlayer } from "../shared/messages";
 import type { LowFourPlayerView } from "../games/low-four/types";
 import { Card } from "./Card";
 import { nameOf } from "./names";
+import { handCardsClass } from "./pickGrid";
 
 /** The one line under the cards. `yourTurn` is true only when it is this player's turn. */
 function describeWait(view: LowFourPlayerView, players: LobbyPlayer[]): { text: string; yourTurn: boolean } {
@@ -29,7 +30,7 @@ export function Hand(props: {
 
   return (
     <main className="hand">
-      <div className="hand-cards">
+      <div className={handCardsClass(view.hand.length)}>
         {view.hand.map((slot, i) => (
           <Card key={i} face={slot} label={`Card ${i + 1} of ${view.hand.length}`} />
         ))}
@@ -37,6 +38,12 @@ export function Hand(props: {
       <p className={wait.yourTurn ? "hand-message hand-message-turn" : "hand-message"} role="status">
         {wait.text}
       </p>
+      {view.heldFace !== null && view.turn !== null && view.turn !== view.seat ? (
+        <div className="hand-held-public">
+          <p>{nameOf(players, view.turn)} took</p>
+          <Card face={view.heldFace} label="The discard card they are holding" />
+        </div>
+      ) : null}
       {notice === null ? null : <p className="knock-line">{notice}</p>}
     </main>
   );

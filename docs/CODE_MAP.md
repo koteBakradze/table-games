@@ -66,6 +66,8 @@ Start at **`index.ts`**: it assembles the pieces below into one `GameModule`.
 | `rules.ts` | `legalActions`: what a seat may do right now. The single source of truth for legality. |
 | `actions.ts` | `apply`: checks an action is legal, then runs the matching function below. |
 | `turn.ts` | The basic moves: draw, take the discard, swap, discard. Refills the draw pile when it runs out. |
+| `match.ts` | The **exchange**: two or more cards of the hand for the held card. Right pick: they go to the discard pile and the hand shrinks. Wrong pick: they stay, turned face up for everyone, and the hand grows. |
+| `exchange-rules.ts` | Which exchanges are legal: every pick of 2 or more cards with every place (a wrong pick is legal too, so the list never gives the answer away). |
 | `ability.ts` | Using PEEK, SPY and SWAP. |
 | `ability-rules.ts` | Which ability choices are legal at each step. |
 | `ability-view.ts` | The one card a PEEK or SPY shows, sent to the player who used it and nobody else. |
@@ -85,6 +87,7 @@ Start at **`index.ts`**: it assembles the pieces below into one `GameModule`.
 | File | Logic |
 |------|-------|
 | `view.ts` | `playerView` and `hostView`: turn the full state into what one phone or the big screen may see. |
+| `public-view.ts` | The public parts of those views: each player's cards lying face up (`shown`), the held card when it came from the discard pile (`heldFace`), the last move. |
 | `reveal-view.ts` | The hands and round scores, shown only during a reveal. |
 
 **Tests** sit next to the code as `*.test.ts` and go through the assembled module. `test-helpers.ts` builds hand-made states (a fixed hand, a table about to reveal). Look at `ability.test.ts`, `limit.test.ts` or `scoring.test.ts` for the style.
@@ -115,7 +118,7 @@ Start at **`index.ts`**: it assembles the pieces below into one `GameModule`.
 | `socket.ts` | The big screen's WebSocket; exposes the lobby, the latest view and the result. |
 | `Lobby.tsx`, `QrCode.tsx` | The join QR code, room code, seat list (with Remove) and Start. |
 | `Table.tsx` | The table once a game has started: heading, piles, hands, totals. |
-| `Hands.tsx`, `Card.tsx` | Every player's four cards; face down until a reveal. |
+| `Hands.tsx`, `Card.tsx` | Every player's cards: face down, except cards turned face up by a wrong exchange, and every card in the reveal. |
 | `Scores.tsx` | Totals, round scores, the final ranking with Winner / Lost marks. |
 | `MoveLine.tsx` | The "what just happened" line (never shows a hidden card). |
 | `winnersLine.ts`, `names.ts` | Small text helpers. |
@@ -131,7 +134,8 @@ Start at **`index.ts`**: it assembles the pieces below into one `GameModule`.
 | `Join.tsx` | Name form and the waiting screen. |
 | `Peek.tsx` | The first peek at two of your cards. |
 | `Hand.tsx`, `TurnStart.tsx` | Your cards, and the start of your turn (Draw / Take / Knock). |
-| `HeldCard.tsx`, `Replace.tsx` | You drew a card: swap it in, discard it, or use its ability. |
+| `HeldCard.tsx`, `Replace.tsx` | You drew a card: swap it in, exchange, discard it, or use its ability. |
+| `Exchange.tsx`, `ExchangePick.tsx`, `ExchangePlace.tsx`, `pickGrid.ts` | The exchange: mark two or more cards, then tap the place for the held card. `pickGrid.ts` picks the grid class for a hand that has grown or shrunk. |
 | `KnockConfirm.tsx` | The second tap that confirms a knock. |
 | `Turn.tsx` | Chooses which of the turn screens above is showing. |
 | `AbilityTurn.tsx`, `CardPicker.tsx`, `PlayerPicker.tsx`, `AbilitySeen.tsx` | The ability screens: pick a card, pick a player, see what you looked at. |

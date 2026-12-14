@@ -94,27 +94,29 @@ describe("the reveal", () => {
     }
   });
 
-  test("in play a knock adds no card to any view: only the discard top and the holder's own held card", () => {
+  test("in play a knock adds no card to any view: only the discard top, the holder's own held card, and a held discard for all", () => {
     const rng = seededRng(9);
     let state = afterPeek(3, rng);
-    const moments: { state: LowFourState; holder: number | null }[] = [{ state, holder: null }];
-    const step = (seat: number, action: LowFourAction, holder: number | null): void => {
+    // `public` is true while the holder holds a card taken from the discard pile: its face is then public too.
+    const moments: { state: LowFourState; holder: number | null; public: boolean }[] = [{ state, holder: null, public: false }];
+    const step = (seat: number, action: LowFourAction, holder: number | null, shown = false): void => {
       state = lowFour.apply(state, seat, action, rng);
-      moments.push({ state, holder });
+      moments.push({ state, holder, public: shown });
     };
     step(0, { type: "knock" }, null);
     step(1, { type: "draw" }, 1);
     step(1, { type: "swap", cardIndex: 0 }, null);
-    step(2, { type: "takeDiscard" }, 2);
+    step(2, { type: "takeDiscard" }, 2, true);
 
     for (const moment of moments) {
       expect(lowFour.hostView(moment.state).phase).toBe("playing");
       // The discard pile is never empty at these moments except while its only card is held.
       const discardTop = lowFour.hostView(moment.state).discardTop === null ? 0 : 1;
-      expect(countFaces(lowFour.hostView(moment.state))).toBe(discardTop);
+      const everyone = discardTop + (moment.public ? 1 : 0);
+      expect(countFaces(lowFour.hostView(moment.state))).toBe(everyone);
       for (const seat of [0, 1, 2]) {
         const held = seat === moment.holder ? 1 : 0;
-        expect(countFaces(lowFour.playerView(moment.state, seat))).toBe(discardTop + held);
+        expect(countFaces(lowFour.playerView(moment.state, seat))).toBe(everyone + held);
       }
     }
   });

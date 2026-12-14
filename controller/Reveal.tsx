@@ -3,6 +3,7 @@
 
 import type { LowFourAction, LowFourPlayerView } from "../games/low-four/types";
 import { Card } from "./Card";
+import { handCardsClass } from "./pickGrid";
 
 /**
  * The reveal on the phone. It shows this player's own hand as the view's `revealedHand` holds
@@ -38,7 +39,7 @@ export function Reveal(props: {
       <p className="peek-hint" role="status">
         {notice === null ? "Your cards" : `${notice}. Your cards:`}
       </p>
-      <div className="hand-cards">
+      <div className={handCardsClass(cards.length)}>
         {cards.map((face, i) => (
           <Card key={i} face={face} label={`Card ${i + 1} of ${cards.length}`} />
         ))}
