@@ -9,3 +9,12 @@
   text-wrap: balance;
   color: var(--accent);
 }
+
+/* The note that replaces Next round once it is pressed, until the next view arrives. */
+.reveal-starting {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--accent);
+}

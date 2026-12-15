@@ -52,3 +52,28 @@
   margin-top: 0.1rem;
   font-size: 0.5rem;
 }
+
+/* Seven or eight cards: one row of smaller cards, so a big hand is no taller than a row of six. */
+.table-hand-cards.table-hand-lots {
+  flex-wrap: nowrap;
+  gap: 0.3rem;
+}
+
+.table-hand-lots .card {
+  width: 2rem;
+  height: 2.9rem;
+}
+
+.table-hand-lots .card-value {
+  font-size: 1.25rem;
+}
+
+.table-hand-lots .card-ability {
+  margin-top: 0.1rem;
+  font-size: 0.5rem;
+}
+
+/* The Held slot during the first peek: kept in its place, but not shown. */
+.pile-held-hidden {
+  visibility: hidden;
+}

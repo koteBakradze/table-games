@@ -37,7 +37,8 @@ export function AbilityTurn(props: {
     [...new Set(legalActions.flatMap((a) => (a.type === type ? [a.cardIndex] : [])))];
   const theirAllowed = (seat: Seat) =>
     legalActions.flatMap((a) => (a.type === "abilitySpy" && a.seat === seat ? [a.cardIndex] : a.type === "abilitySwap" && a.seat === seat ? [a.targetIndex] : []));
-  const handSize = (seat: Seat) => view.players[seat]?.cardCount ?? 0;
+  // The other player's cards as the table sees them: a face for a card lying face up, null for the rest.
+  const shownOf = (seat: Seat) => view.players[seat]?.shown ?? [];
   const backFromCards = only === null ? () => setTarget(null) : undefined;
 
   if (using.seen !== null) {
@@ -59,7 +60,7 @@ export function AbilityTurn(props: {
       <Settle key="peek">
         <CardPicker
           title="Look at which of your cards?"
-          size={view.hand.length}
+          faces={view.hand}
           allowed={ownAllowed("abilityPeek")}
           confirmLabel="Look"
           onConfirm={(cardIndex) => act({ type: "abilityPeek", cardIndex })}
@@ -80,7 +81,7 @@ export function AbilityTurn(props: {
       <Settle key="spy-card">
         <CardPicker
           title={`Look at which of ${name(who)}'s cards?`}
-          size={handSize(who)}
+          faces={shownOf(who)}
           allowed={theirAllowed(who)}
           confirmLabel="Look"
           onConfirm={(cardIndex) => act({ type: "abilitySpy", seat: who, cardIndex })}
@@ -96,7 +97,7 @@ export function AbilityTurn(props: {
       <Settle key="swap-own">
         <CardPicker
           title="Give which of your cards?"
-          size={view.hand.length}
+          faces={view.hand}
           allowed={ownAllowed("abilitySwap")}
           confirmLabel="Next"
           onConfirm={setOwn}
@@ -115,7 +116,7 @@ export function AbilityTurn(props: {
     <Settle key="swap-card">
       <CardPicker
         title={`Take which of ${name(who)}'s cards?`}
-        size={handSize(who)}
+        faces={shownOf(who)}
         allowed={theirAllowed(who)}
         confirmLabel="Swap"
         onConfirm={(targetIndex) => act({ type: "abilitySwap", cardIndex: own, seat: who, targetIndex })}

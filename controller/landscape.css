@@ -1,0 +1,23 @@
+/* Phone held sideways: a short, wide screen (landscape, 500px tall or less). The owner's choice (#6):
+   the game is hidden and the phone asks to be turned upright. The game keeps running underneath, so
+   turning back shows the current screen at once. Scoped under `body` to win on specificity, since the
+   bundler does not keep the order of the stylesheets. */
+
+@media (orientation: landscape) and (max-height: 500px) {
+  body #root {
+    display: none;
+  }
+
+  body::before {
+    content: "Turn your phone upright";
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 1rem;
+    font-size: 1.5rem;
+    font-weight: 600;
+    text-align: center;
+  }
+}
