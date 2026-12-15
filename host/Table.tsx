@@ -33,8 +33,10 @@ export function Table(props: {
   players: LobbyPlayer[];
   /** Starts a new game with the same players; offered on the final reveal only. */
   onPlayAgain: () => void;
+  /** Takes the room back to the lobby to change who is seated; offered on the final reveal only. */
+  onChangePlayers: () => void;
 }) {
-  const { view, result, players, onPlayAgain } = props;
+  const { view, result, players, onPlayAgain, onChangePlayers } = props;
   const peeking = view.phase === "peeking";
   // The final reveal: the only place Play again is offered.
   const gameOver = result !== null && view.phase === "reveal";
@@ -74,9 +76,14 @@ export function Table(props: {
               {winnersLine(result, players)}
             </p>
             {gameOver ? (
-              <button className="start-button play-again-button" type="button" onClick={onPlayAgain}>
-                Play again
-              </button>
+              <div className="game-over-actions">
+                <button className="start-button play-again-button" type="button" onClick={onPlayAgain}>
+                  Play again
+                </button>
+                <button className="start-button change-players-button" type="button" onClick={onChangePlayers}>
+                  Change players
+                </button>
+              </div>
             ) : null}
           </div>
         )}

@@ -58,6 +58,8 @@ export function parseClientMessage(raw: string | Uint8Array): ClientMessage | nu
     }
     case "start":
       return { type: "start" };
+    case "changePlayers":
+      return { type: "changePlayers" };
     case "removeSeat": {
       const seat = data.seat;
       if (typeof seat !== "number" || !Number.isInteger(seat) || seat < 0 || seat > MAX_SEAT) return null;

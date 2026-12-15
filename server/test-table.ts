@@ -42,22 +42,13 @@ export type TestTable = {
 export async function openTable(port: number, gameId: string, names: string[]): Promise<TestTable> {
   const host = await TestClient.connect(port);
   host.send({ type: "createRoom", gameId });
-  let lobby = (await host.next("lobby")).lobby;
-  const phones: TestPhone[] = [];
-  for (const name of names) {
-    const client = await TestClient.connect(port);
-    const token = crypto.randomUUID();
-    client.send({ type: "join", roomCode: lobby.roomCode, token, name });
-    const { seat } = await client.next("joined");
-    lobby = (await host.next("lobby")).lobby;
-    phones.push({ client, seat, token, view: { type: "playerView", view: null, legalActions: [] }, result: null });
-  }
+  const lobby = (await host.next("lobby")).lobby;
   const table: TestTable = {
     host,
     port,
     roomCode: lobby.roomCode,
     lobby,
-    phones,
+    phones: [],
     hostView: { type: "hostView", view: null },
     result: null,
     close: () => {
@@ -65,7 +56,36 @@ export async function openTable(port: number, gameId: string, names: string[]): 
       table.host.close();
     },
   };
+  for (const name of names) await joinPhone(table, name);
   return table;
+}
+
+/**
+ * A new phone joins the room under `name` with a fresh token and takes the next free seat.
+ * Resolves with the phone once the big screen has the lobby that includes it.
+ */
+export async function joinPhone(table: TestTable, name: string): Promise<TestPhone> {
+  const client = await TestClient.connect(table.port);
+  const token = crypto.randomUUID();
+  client.send({ type: "join", roomCode: table.roomCode, token, name });
+  const { seat } = await client.next("joined");
+  table.lobby = await latestLobby(table.host);
+  const phone: TestPhone = { client, seat, token, view: { type: "playerView", view: null, legalActions: [] }, result: null };
+  table.phones.push(phone);
+  return phone;
+}
+
+/**
+ * The newest lobby `client` has been sent. Waits for a round trip first, so every lobby sent
+ * before it has arrived; queued lobbies are taken off the queue, so `next("lobby")` is not stale.
+ */
+export async function latestLobby(client: TestClient): Promise<Lobby> {
+  await client.roundTrip();
+  while (client.queued("lobby") > 0) await client.next("lobby");
+  const lobbies = client.received.filter((message) => message.type === "lobby");
+  const latest = lobbies[lobbies.length - 1];
+  if (latest?.type !== "lobby") throw new Error("Expected a lobby");
+  return latest.lobby;
 }
 
 /**

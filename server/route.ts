@@ -3,7 +3,7 @@
 import type { ClientMessage } from "../shared/messages";
 import type { ClientSocket } from "./connections";
 import { handleCreateRoom, handleJoin, handleRejoin, handleRemoveSeat, handleResumeRoom } from "./lobby";
-import { handleAction, handleStart, sendCurrentView } from "./play";
+import { handleAction, handleChangePlayers, handleStart, sendCurrentView } from "./play";
 import { sendError } from "./errors";
 
 /** One socket has one role for its lifetime. Returns true (after sending the error) if it already has one. */
@@ -38,6 +38,9 @@ export function route(ws: ClientSocket, message: ClientMessage): void {
       return;
     case "start":
       handleStart(ws);
+      return;
+    case "changePlayers":
+      handleChangePlayers(ws);
       return;
     case "removeSeat":
       handleRemoveSeat(ws, message);

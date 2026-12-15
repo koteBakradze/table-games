@@ -19,8 +19,10 @@ export type HostConnection<HostView> = {
   error: string | null;
   /** Asks the server to start the game. */
   start: () => void;
-  /** Asks the server to remove the player in this seat from the lobby (before the first start only). */
+  /** Asks the server to remove the player in this seat from the lobby (in the lobby only). */
   removeSeat: (seat: number) => void;
+  /** Asks the server to take the finished game back to the lobby, with the same seats. Offered on the game-over screen. */
+  changePlayers: () => void;
 };
 
 /** Session storage on purpose: a refresh resumes the room, a new tab makes a new room. */
@@ -97,6 +99,11 @@ export function useHostSocket<HostView = unknown>(gameId: string): HostConnectio
           setLobby(message.lobby);
           setError(null);
           storeRoom(message.lobby.roomCode);
+          // Back in the lobby after "Change players": the finished game's view and result go.
+          if (!message.lobby.started) {
+            setView(null);
+            setResult(null);
+          }
           break;
         case "hostView":
           // A `gameOver` always comes straight after the view it belongs to, so a view alone means no result.
@@ -179,5 +186,9 @@ export function useHostSocket<HostView = unknown>(gameId: string): HostConnectio
     send(socketRef.current, { type: "removeSeat", seat });
   }, []);
 
-  return { connected, lobby, view, result, error, start, removeSeat };
+  const changePlayers = useCallback((): void => {
+    send(socketRef.current, { type: "changePlayers" });
+  }, []);
+
+  return { connected, lobby, view, result, error, start, removeSeat, changePlayers };
 }
