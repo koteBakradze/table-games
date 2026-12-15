@@ -13,28 +13,33 @@ function roundScores(state: LowFourState): LowFourRoundScore[] {
 }
 
 describe("round scores", () => {
-  test("each round score is the sum of that hand", () => {
-    // Seat 0 knocks with the strictly lowest sum, so nobody's sum is doubled.
-    const state = revealOf([[0, 1, 2, 3], [4, 5, 6, 7], [13, 12, 11, 10]], 0);
-    expect(roundScores(state).map((score) => score.points)).toEqual([6, 22, 46]);
+  test("each round score is the sum of that hand, except a lowest knocker who scores 0", () => {
+    // Seat 2 knocks with the highest sum, so it is doubled; seats 0 and 1 score their plain sums.
+    const state = revealOf([[0, 1, 2, 3], [4, 5, 6, 7], [13, 12, 11, 10]], 2);
+    expect(roundScores(state).map((score) => score.points)).toEqual([6, 22, 92]);
   });
 
-  test("a knocker with the strictly lowest sum scores the plain sum and is not flagged as doubled", () => {
+  test("a knocker with the strictly lowest sum scores 0, not the sum, and is not flagged as doubled", () => {
     const state = revealOf([[9, 9, 9, 9], [1, 2, 3, 4], [5, 5, 5, 5]], 1);
     expect(roundScores(state)).toEqual([
       { points: 36, doubled: false, dropped: false },
-      { points: 10, doubled: false, dropped: false },
+      { points: 0, doubled: false, dropped: false },
       { points: 20, doubled: false, dropped: false },
     ]);
   });
 
-  test("a knocker tied for lowest counts as lowest: the plain sum, not doubled", () => {
+  test("a knocker tied for lowest counts as lowest: 0 for the knocker, the tied player keeps the sum", () => {
     const state = revealOf([[1, 2, 3, 4], [4, 3, 2, 1], [9, 9, 9, 9]], 0);
     expect(roundScores(state)).toEqual([
-      { points: 10, doubled: false, dropped: false },
+      { points: 0, doubled: false, dropped: false },
       { points: 10, doubled: false, dropped: false },
       { points: 36, doubled: false, dropped: false },
     ]);
+  });
+
+  test("a player who did not knock never gets 0 for having the lowest sum", () => {
+    const state = revealOf([[1, 1, 1, 1], [5, 5, 5, 5]], 1);
+    expect(roundScores(state)[0]).toEqual({ points: 4, doubled: false, dropped: false });
   });
 
   test("a knocker beaten by another player scores double and is flagged", () => {
