@@ -11,17 +11,20 @@ A series of rounds of Low Four played by the same players. It ends as the reveal
 _Avoid_: Match, session
 
 **Round**:
-One deal of Low Four, from the first peek to the reveal. The first turn passes one seat along each round.
+One deal of Low Four, from the first peek to the reveal. Seat 0 starts the first round; the **start player** of each later round is the one with the lowest round score in the round before (on a tie, the tied player closest after the previous start player, round the table).
 _Avoid_: Hand (that word means a player's cards), hole, deal
 
 **Hand**:
-The face-down cards in front of one player: four at the deal, fewer after an Exchange, more after a wrong one. Never empty. A card lying face up is a Revealed card.
+The cards in front of one player: four at the deal, fewer after an Exchange, more after a wrong one. Never empty. A card lying face up is a Revealed card. A wrong pick that leaves more than 6 cards (the **hand limit**) ends the round at once.
 
 **Exchange**:
-The basic turn move with two or more cards: holding a card (from either pile), the player picks two or more cards of their own hand and puts the held card in their hand at a place of their choice. If the picked cards all have the same value (2-2, 5-5-5, 9-9-9-9) they go to the discard pile and the hand shrinks; the held card does not have to match them. If they are not all the same it is a **wrong pick**, never refused: the picked cards stay and turn face up for everyone, the held card joins the hand face down at the end, and the turn ends. Picking one card is the ordinary swap of the held card into the hand, not an Exchange. An exchanged-in card never uses its ability.
+The basic turn move with two or more cards: holding a card (from either pile), the player picks two or more cards of their own hand and puts the held card in their hand at a place of their choice. If the picked cards all have the same value (2-2, 5-5-5, 9-9-9-9) they go to the discard pile and the hand shrinks; the held card does not have to match them. If they are not all the same it is a **wrong pick**, never refused: the picked cards stay and turn face up for everyone, the held card joins the hand at the end (face down, or face up if it came from the discard pile), three or more wrong cards also cost a Penalty card, and the turn ends. Picking one card is the ordinary swap of the held card into the hand, not an Exchange. An exchanged-in card never uses its ability.
 
 **Revealed card**:
-A card of a hand lying face up for the whole table after a wrong pick in an Exchange. It stays face up until the next deal and is not the same as the Reveal at the end of a round. A card taken from the discard pile is also face up to everyone, while it is held.
+A card of a hand lying face up for the whole table: picked wrongly in an Exchange, or put into the hand after being taken from the discard pile (that card is face up to everyone while it is held, too). It stays face up until the next deal and is not the same as the Reveal at the end of a round.
+
+**Penalty card**:
+The top card of the draw pile, added face down and unseen at the end of the hand when three or more cards are picked wrongly in an Exchange. None if the draw pile is empty.
 
 **First peek**:
 The start of a round, when each player looks at two cards of their own hand.
@@ -29,7 +32,7 @@ The start of a round, when each player looks at two cards of their own hand.
 ### Low Four: ending a round
 
 **Knock**:
-A player's whole turn spent declaring that the round is ending, instead of taking a card. At most one knock happens per round, and it is the only way a round ends.
+A player's whole turn spent declaring that the round is ending, instead of taking a card. At most one knock happens per round. A round also ends when the turn that took the last card of the draw pile ends, and at once when a hand passes the hand limit.
 _Avoid_: Call, last round, the name of any published game's call
 
 **Knocker**:
@@ -47,7 +50,10 @@ _Avoid_: Showdown, round end screen
 ### Low Four: scoring
 
 **Round score**:
-The points one player gets for one round: the sum of the card values in their hand (four cards, or fewer or more after exchanges), doubled for a knocker who does not have the strictly lowest sum. Lower is better.
+The points one player gets for one round: the sum of the card values in their hand (four cards, or fewer or more after exchanges), doubled for a knocker who does not have the lowest sum (a tie counts as lowest). A Kamikaze replaces all of it; in a round ended by the hand limit only that player scores and everyone else scores 0. Lower is better.
+
+**Kamikaze**:
+A hand of exactly two 12s and two 13s and no other card at the reveal, whoever knocked. Its holder scores 0 for the round and every other player 50, with no knock doubling.
 
 **Total**:
 The sum of a player's round scores over the game so far.

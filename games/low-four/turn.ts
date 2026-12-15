@@ -4,40 +4,26 @@
  * Pure: never mutates the state passed in; unchanged parts are shared by reference.
  */
 
-import type { Rng } from "../../shared/game";
 import type { LowFourState } from "./types";
-import { shuffle } from "./deck";
 import { endTurn } from "./round-end";
 
 /** Fixed message on purpose: an error must never carry state or card values. */
 const ILLEGAL = "Illegal action";
 
-/** The turn player takes the top of the draw pile into `held`. If that emptied it, the discards under the top one are shuffled into a new draw pile. */
-export function drawCard(state: LowFourState, rng: Rng): LowFourState {
+/**
+ * The turn player takes the top of the draw pile into `held`. The pile is never refilled: if this was
+ * its last card, the round ends when this turn does (see `endTurn`).
+ */
+export function drawCard(state: LowFourState): LowFourState {
   if (state.held !== null) throw new Error(ILLEGAL);
   const card = state.drawPile[state.drawPile.length - 1];
   if (card === undefined) throw new Error(ILLEGAL);
 
-  const drawPile = state.drawPile.slice(0, -1);
-  const next: LowFourState = {
+  return {
     ...state,
-    drawPile,
+    drawPile: state.drawPile.slice(0, -1),
     held: { card, from: "draw" },
     lastMove: { type: "drew", seat: state.turn },
-  };
-
-  // No refill unless the draw pile just ran out and there is something under the discard top.
-  if (drawPile.length > 0 || state.discardPile.length <= 1) return next;
-
-  const discardTop = state.discardPile[state.discardPile.length - 1];
-  // Cannot happen for a pile of two or more; satisfies noUncheckedIndexedAccess.
-  if (discardTop === undefined) throw new Error(ILLEGAL);
-
-  // The discard top stays where it is; everything under it becomes the new draw pile.
-  return {
-    ...next,
-    drawPile: shuffle(state.discardPile.slice(0, -1), rng),
-    discardPile: [discardTop],
   };
 }
 
@@ -55,7 +41,10 @@ export function takeDiscard(state: LowFourState): LowFourState {
   };
 }
 
-/** The held card goes to `cardIndex` of the turn player's hand, the card that was there onto the discard pile, and the turn passes (into the reveal if that was the last final turn). */
+/**
+ * The held card goes to `cardIndex` of the turn player's hand (face up if it came from the discard pile),
+ * the card that was there onto the discard pile, and the turn passes (into the reveal if the round ends).
+ */
 export function swapHeld(state: LowFourState, cardIndex: number): LowFourState {
   const held = state.held;
   const player = state.players[state.turn];
@@ -68,8 +57,9 @@ export function swapHeld(state: LowFourState, cardIndex: number): LowFourState {
 
   const heldCard = held.card;
   const hand = player.hand.map((c, i) => (i === cardIndex ? heldCard : c));
-  // The card put in lies face down, so a face up card that was there leaves with the replaced card.
-  const revealed = player.revealed.map((up, i) => (i === cardIndex ? false : up));
+  // A face up card that was there leaves with the replaced card; the card put in is face up only if
+  // everyone saw it on the discard pile.
+  const revealed = player.revealed.map((up, i) => (i === cardIndex ? held.from === "discard" : up));
   const seat = state.turn;
 
   return endTurn({

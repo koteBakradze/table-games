@@ -9,6 +9,9 @@ export const HAND_SIZE = 4;
 /** How many of their own cards each player looks at before play starts. */
 export const PEEK_COUNT = 2;
 
+/** A wrong pick that leaves a hand with more cards than this ends the round at once; only that hand scores. */
+export const MAX_HAND = 6;
+
 /**
  * A fresh, unshuffled 52-card deck in ascending order.
  * Counts: two 0s, four each of 1 to 12 (48 cards), two 13s. 2 + 48 + 2 = 52.

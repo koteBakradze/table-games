@@ -3,7 +3,7 @@
 import { describe, expect, test } from "bun:test";
 import { lowFour } from "./index";
 import type { LowFourAction, LowFourState } from "./types";
-import { afterPeek, cardsInPlay, seededRng, takeTurn, turnSeat } from "./test-helpers";
+import { afterPeek, seededRng, takeTurn, turnSeat } from "./test-helpers";
 
 const KNOCK: LowFourAction = { type: "knock" };
 
@@ -79,29 +79,5 @@ describe("final turns", () => {
     state = takeTurn(takeTurn(state, rng), rng);
     expect(lowFour.hostView(state).phase).toBe("reveal");
     for (const seat of [0, 1, 2]) expect(lowFour.legalActions(state, seat)).toEqual([{ type: "nextRound" }]);
-  });
-
-  test("52 cards stay in play after every action, through a draw pile refill in a final turn", () => {
-    const rng = seededRng(3);
-    let state = afterPeek(2, rng);
-    const act = (seat: number, action: LowFourAction): void => {
-      state = lowFour.apply(state, seat, action, rng);
-      expect(cardsInPlay(state)).toBe(52);
-    };
-
-    // 52 - 8 dealt - 1 discard = 43 in the draw pile; 42 draw-and-discard turns leave 1.
-    for (let i = 0; i < 42; i++) {
-      const seat = turnSeat(state);
-      act(seat, { type: "draw" });
-      act(seat, { type: "discard" });
-    }
-    expect(lowFour.hostView(state).drawCount).toBe(1);
-
-    act(0, KNOCK);
-    // Seat 1's final turn takes the last card, so the discards are shuffled into a new draw pile.
-    act(1, { type: "draw" });
-    expect(lowFour.hostView(state).drawCount).toBe(42);
-    act(1, { type: "discard" });
-    expect(lowFour.hostView(state).phase).toBe("reveal");
   });
 });

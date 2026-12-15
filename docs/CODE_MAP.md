@@ -53,7 +53,7 @@ Start at **`index.ts`**: it assembles the pieces below into one `GameModule`.
 | File | Logic |
 |------|-------|
 | `deck.ts` | Which cards exist (0 to 13), shuffling, which cards carry which ability, and the one place a card face is built. |
-| `setup.ts` | Starting a game and dealing a round (four cards each, first discard, who goes first). |
+| `setup.ts` | Starting a game and dealing a round (four cards each, first discard; the start player is given). |
 | `types.ts` | The one entry point for types. It re-exports the three files below and documents the hidden-information rule. |
 | `state-types.ts` | The full server-side state (never sent to a client). |
 | `action-types.ts` | Every action a player can send, and the public "last move" shapes. |
@@ -65,8 +65,8 @@ Start at **`index.ts`**: it assembles the pieces below into one `GameModule`.
 |------|-------|
 | `rules.ts` | `legalActions`: what a seat may do right now. The single source of truth for legality. |
 | `actions.ts` | `apply`: checks an action is legal, then runs the matching function below. |
-| `turn.ts` | The basic moves: draw, take the discard, swap, discard. Refills the draw pile when it runs out. |
-| `match.ts` | The **exchange**: two or more cards of the hand for the held card. Right pick: they go to the discard pile and the hand shrinks. Wrong pick: they stay, turned face up for everyone, and the hand grows. |
+| `turn.ts` | The basic moves: draw, take the discard, swap, discard. A card from the discard pile goes in face up. The draw pile is never refilled. |
+| `match.ts` | The **exchange**: two or more cards of the hand for the held card. Right pick: they go to the discard pile and the hand shrinks. Wrong pick: they stay, turned face up for everyone, and the hand grows (plus a penalty card for three or more); past 6 cards the round ends. |
 | `exchange-rules.ts` | Which exchanges are legal: every pick of 2 or more cards with every place (a wrong pick is legal too, so the list never gives the answer away). |
 | `ability.ts` | Using PEEK, SPY and SWAP. |
 | `ability-rules.ts` | Which ability choices are legal at each step. |
@@ -76,9 +76,9 @@ Start at **`index.ts`**: it assembles the pieces below into one `GameModule`.
 
 | File | Logic |
 |------|-------|
-| `round-end.ts` | Knocking, passing the turn, the final turns, and entering the reveal (adds round scores to totals). |
-| `scoring.ts` | Round scores, the knock penalty, the **100-point limit** and the one-time **drop from exactly 100 to 50** (`addRound`). |
-| `next-round.ts` | Moving from a reveal to the next deal; carries totals over. |
+| `round-end.ts` | Knocking, passing the turn, the final turns, and entering the reveal (adds round scores to totals) after a knock, an empty draw pile or a hand past the limit; records `roundEnd`. |
+| `scoring.ts` | Round scores, the knock penalty (a tie counts as lowest), **Kamikaze**, the **100-point limit** and the one-time **drop from exactly 100 to 50** (`addRound`). |
+| `next-round.ts` | Moving from a reveal to the next deal; carries totals over and picks the start player (lowest round score). |
 | `result.ts` | Is the game over (a total above 100)? Who won? |
 | `ranking.ts` | The final order, lowest total first, highest last. |
 
@@ -120,7 +120,7 @@ Start at **`index.ts`**: it assembles the pieces below into one `GameModule`.
 | `Table.tsx` | The table once a game has started: heading, piles, hands, totals. |
 | `Hands.tsx`, `Card.tsx` | Every player's cards: face down, except cards turned face up by a wrong exchange, and every card in the reveal. |
 | `Scores.tsx` | Totals, round scores, the final ranking with Winner / Lost marks. |
-| `MoveLine.tsx` | The "what just happened" line (never shows a hidden card). |
+| `MoveLine.tsx`, `roundEndWords.ts` | The "what just happened" line (never shows a hidden card); in the reveal, how the round ended. |
 | `winnersLine.ts`, `names.ts` | Small text helpers. |
 | `*.css` | Styles, split by screen: `styles.css`, `turn.css`, `knock.css`, `round.css`, `game-over.css`. |
 
@@ -141,7 +141,7 @@ Start at **`index.ts`**: it assembles the pieces below into one `GameModule`.
 | `AbilityTurn.tsx`, `CardPicker.tsx`, `PlayerPicker.tsx`, `AbilitySeen.tsx` | The ability screens: pick a card, pick a player, see what you looked at. |
 | `Reveal.tsx` | The end of a round or of the game: your hand, score, total and place. |
 | `Settle.tsx` | A wrapper that ignores a tap right after a screen appears, so a double tap cannot do two things. |
-| `Card.tsx`, `names.ts`, `knockLine.ts`, `resultLine.ts` | The card, and small text helpers. |
+| `Card.tsx`, `names.ts`, `knockLine.ts`, `roundEndLine.ts`, `resultLine.ts` | The card, and small text helpers. |
 | `*.css` | Styles, split like the host. |
 
 ## How one move travels

@@ -22,7 +22,8 @@ export type LowFourAction =
   /** Start your turn by taking the face-up top card of the discard pile. Legal on your turn while you hold nothing and the discard pile is not empty. */
   | { type: "takeDiscard" }
   /**
-   * Put the card you hold face down at position `cardIndex` of your hand. The card that was there
+   * Put the card you hold at position `cardIndex` of your hand: face down, or face up for everyone if
+   * it came from the discard pile. The card that was there
    * goes face up onto the discard pile and your turn ends. Legal while you hold a card, once for
    * each position in your hand. This is the basic turn move, not the "swap" ability printed on 11 and 12.
    */
@@ -35,8 +36,9 @@ export type LowFourAction =
    * `placeIndex` is where the held card sits in the resulting hand (0 up to your hand size minus the
    * picked count). If the picked cards all have the same value they go to the discard pile and the
    * hand shrinks by one less than the picked count. If not, they stay in the hand turned face up for
-   * everyone, the held card is added at the end face down, and `placeIndex` is ignored. Every pick
-   * is legal, so the legal list never tells a right pick from a wrong one. The turn then ends.
+   * everyone, the held card is added at the end, and `placeIndex` is ignored; with three or more picked
+   * the top of the draw pile is added too, face down. Every pick is legal, so the legal list never tells
+   * a right pick from a wrong one. The turn then ends, or the round if the hand passed `MAX_HAND` cards.
    */
   | { type: "exchange"; cardIndexes: number[]; placeIndex: number }
   /**
@@ -88,8 +90,12 @@ export type LowFourMove =
   | { type: "discarded"; seat: Seat }
   /** `seat` exchanged `count` matching cards of their hand for the held card, taken from pile `from`; the hand shrank. The cards are now on the discard pile. */
   | { type: "exchanged"; seat: Seat; count: number; from: LowFourPile }
-  /** `seat` exchanged a wrong pick: the cards at `cardIndexes` of their hand are now face up (see `shown`) and the held card was added to the hand. */
-  | { type: "mismatched"; seat: Seat; cardIndexes: number[] }
+  /**
+   * `seat` exchanged a wrong pick: the cards at `cardIndexes` of their hand are now face up (see `shown`)
+   * and the held card was added to the hand. `penaltyCard`: three or more were picked, so the top of the
+   * draw pile was added too, face down.
+   */
+  | { type: "mismatched"; seat: Seat; cardIndexes: number[]; penaltyCard: boolean }
   /** `seat` knocked: the round ends once every other player has had one more turn. */
   | { type: "knocked"; seat: Seat }
   /** `seat` discarded the drawn card to use its ability (it is now the top of the discard pile). */

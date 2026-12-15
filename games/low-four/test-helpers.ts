@@ -77,6 +77,8 @@ export function beforeLastFinalTurn(
   totals: number[] = [],
   /** Seats that have already had their one drop from exactly 100 to 50. */
   dropped: number[] = [],
+  /** The seat that took the first turn of this round (0 unless given). */
+  starter = 0,
 ): LowFourState {
   const seats = hands.length;
   return {
@@ -93,8 +95,10 @@ export function beforeLastFinalTurn(
     drawPile: [5, 6],
     discardPile: [4],
     turn: (knocker - 1 + seats) % seats,
+    starter,
     round,
     knocker,
+    roundEnd: null,
     held: null,
     usingAbility: null,
     lastMove: { type: "knocked", seat: knocker },
@@ -114,6 +118,8 @@ export function holding(
   knocker: number | null = null,
   /** Per seat, the positions that lie face up (none unless given). */
   faceUp: number[][] = [],
+  /** The draw pile, top last ([5, 6, 3] unless given, so 3 is the top). */
+  drawPile: number[] = [5, 6, 3],
 ): LowFourState {
   return {
     phase: "playing",
@@ -126,11 +132,13 @@ export function holding(
       droppedFrom100: false,
       revealed: hand.map((_, position) => faceUp[seat]?.includes(position) ?? false),
     })),
-    drawPile: [5, 6, 3],
+    drawPile: [...drawPile],
     discardPile: [4],
     turn,
+    starter: 0,
     round: 1,
     knocker,
+    roundEnd: null,
     held: { card, from },
     usingAbility: null,
     lastMove: { type: from === "draw" ? "drew" : "tookDiscard", seat: turn },
@@ -144,8 +152,9 @@ export function revealOf(
   round = 1,
   totals: number[] = [],
   dropped: number[] = [],
+  starter = 0,
 ): LowFourState {
-  return takeTurn(beforeLastFinalTurn(hands, knocker, round, totals, dropped), seededRng(1));
+  return takeTurn(beforeLastFinalTurn(hands, knocker, round, totals, dropped, starter), seededRng(1));
 }
 
 /**

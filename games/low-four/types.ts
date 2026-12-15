@@ -14,7 +14,7 @@
  * Hidden information rule: a card value reaches a client in exactly seven places:
  * `LowFourPlayerView.hand` (that player's own cards, only while they are peeking at
  * them, or once a card lies face up), `LowFourPublicPlayer.shown` (every card lying face up,
- * after a wrong exchange; public), `LowFourPlayerView.held` (the card that player has taken this turn, sent to
+ * after a wrong exchange or put in from the discard pile; public), `LowFourPlayerView.held` (the card that player has taken this turn, sent to
  * that player alone), `heldFace` (the held card, public, only when it came from the discard pile),
  * `LowFourPlayerView.usingAbility.seen` (the one card a PEEK or SPY just
  * showed, to its user alone), `discardTop` (public) and the reveal. The reveal is the phase a

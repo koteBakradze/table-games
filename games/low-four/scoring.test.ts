@@ -28,10 +28,10 @@ describe("round scores", () => {
     ]);
   });
 
-  test("a knocker tied for lowest scores double and is flagged", () => {
+  test("a knocker tied for lowest counts as lowest: the plain sum, not doubled", () => {
     const state = revealOf([[1, 2, 3, 4], [4, 3, 2, 1], [9, 9, 9, 9]], 0);
     expect(roundScores(state)).toEqual([
-      { points: 20, doubled: true, dropped: false },
+      { points: 10, doubled: false, dropped: false },
       { points: 10, doubled: false, dropped: false },
       { points: 36, doubled: false, dropped: false },
     ]);
@@ -45,11 +45,11 @@ describe("round scores", () => {
     ]);
   });
 
-  test("a knocker with a sum of 0 who is tied scores 0", () => {
+  test("a knocker with a sum of 0 who is tied scores 0, not doubled", () => {
     // No deal holds four 0s (the deck has two); the rule is checked on a hand-built table.
     const state = revealOf([[0, 0, 0, 0], [0, 0, 0, 0]], 0);
     expect(roundScores(state)).toEqual([
-      { points: 0, doubled: true, dropped: false },
+      { points: 0, doubled: false, dropped: false },
       { points: 0, doubled: false, dropped: false },
     ]);
   });

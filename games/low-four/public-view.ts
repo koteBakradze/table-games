@@ -50,7 +50,7 @@ export function publicMove(move: LowFourMove): LowFourMove {
     case "exchanged":
       return { type: "exchanged", seat: move.seat, count: move.count, from: move.from };
     case "mismatched":
-      return { type: "mismatched", seat: move.seat, cardIndexes: [...move.cardIndexes] };
+      return { type: "mismatched", seat: move.seat, cardIndexes: [...move.cardIndexes], penaltyCard: move.penaltyCard };
     case "knocked":
       return { type: "knocked", seat: move.seat };
     case "usedAbility":

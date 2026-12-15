@@ -1,6 +1,8 @@
 // A wrong exchange (the picked cards are not all the same value): never refused, a penalty. The
 // picked cards stay in the hand but turn face up for the whole table until the round ends, the held
-// card joins the hand face down, and the turn passes. Through the assembled Low Four module only.
+// card joins the hand at the end (face down, or face up if it came from the discard pile), and the
+// turn passes. The penalty card for three or more is in `penalty-card.test.ts`. Through the
+// assembled Low Four module only.
 
 import { describe, expect, test } from "bun:test";
 import type { Rng } from "../../shared/game";
@@ -42,15 +44,17 @@ describe("a wrong exchange", () => {
     for (const from of ["draw", "discard"] as const) {
       const next = exchange(holding(HANDS, 0, 0, from), [1, 3]);
       expect(lowFour.hostView(next).turn).toBe(1);
-      expect(lowFour.hostView(next).lastMove).toEqual({ type: "mismatched", seat: 0, cardIndexes: [1, 3] });
-      expect(shown(next, 0)).toEqual([null, 8, null, 2, null]);
+      expect(lowFour.hostView(next).lastMove).toEqual({ type: "mismatched", seat: 0, cardIndexes: [1, 3], penaltyCard: false });
+      // A card from the discard pile joins face up.
+      expect(shown(next, 0)).toEqual([null, 8, null, 2, from === "discard" ? 0 : null]);
     }
   });
 
   test("three picked with only two alike is still wrong, and all three turn face up", () => {
     const next = exchange(holding([[5, 5, 8, 2], [1, 2, 3, 4]], 0), [0, 1, 2]);
-    expect(shown(next, 0)).toEqual([5, 5, 8, null, null]);
-    expect(next.players[0]?.hand).toEqual([5, 5, 8, 2, 0]);
+    // The 3 at the end is the penalty card from the top of the draw pile.
+    expect(shown(next, 0)).toEqual([5, 5, 8, null, null, null]);
+    expect(next.players[0]?.hand).toEqual([5, 5, 8, 2, 0, 3]);
   });
 
   test("the place the player chose does not matter on a wrong pick, so a phone cannot tell it was wrong", () => {
