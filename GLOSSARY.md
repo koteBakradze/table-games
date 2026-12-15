@@ -18,7 +18,7 @@ _Avoid_: Hand (that word means a player's cards), hole, deal
 The cards in front of one player: four at the deal, fewer after an Exchange, more after a wrong one. Never empty. A card lying face up is a Revealed card. A wrong pick that leaves more than 6 cards (the **hand limit**) ends the round at once.
 
 **Exchange**:
-The basic turn move with two or more cards: holding a card (from either pile), the player picks two or more cards of their own hand and puts the held card in their hand at a place of their choice. If the picked cards all have the same value (2-2, 5-5-5, 9-9-9-9) they go to the discard pile and the hand shrinks; the held card does not have to match them. If they are not all the same it is a **wrong pick**, never refused: the picked cards stay and turn face up for everyone, the held card joins the hand at the end (face down, or face up if it came from the discard pile), three or more wrong cards also cost a Penalty card, and the turn ends. Picking one card is the ordinary swap of the held card into the hand, not an Exchange. An exchanged-in card never uses its ability.
+The basic turn move, and the one button on the phone for putting the held card into the hand: holding a card (from either pile), the player picks one or more cards of their own hand. One card is the plain swap (the held card takes its place, the picked card goes to the discard pile). With two or more the player puts the held card in their hand at a place of their choice. If the picked cards all have the same value (2-2, 5-5-5, 9-9-9-9) they go to the discard pile and the hand shrinks; the held card does not have to match them. If they are not all the same it is a **wrong pick**, never refused: the picked cards stay and turn face up for everyone, the held card joins the hand at the end (face down, or face up if it came from the discard pile), three or more wrong cards also cost a Penalty card, and the turn ends. On the phone there is no button called Swap; picking one card is sent as the `swap` action. An exchanged-in card never uses its ability.
 
 **Revealed card**:
 A card of a hand lying face up for the whole table: picked wrongly in an Exchange, or put into the hand after being taken from the discard pile (that card is face up to everyone while it is held, too). It stays face up until the next deal and is not the same as the Reveal at the end of a round.
@@ -88,6 +88,6 @@ Look at one face-down card of another player, which stays where it is.
 _Avoid_: Look, scout
 
 **Swap** (ability):
-Trade one of your cards with one of another player's, unseen by anyone. It is not the basic turn move of swapping the held card into your hand, which has no word on any card, and it is not the Exchange. A Revealed card that is swapped away stays face up in its new hand.
+Trade one of your cards with one of another player's, unseen by anyone. It is not the Exchange (the basic turn move, which also covers putting the held card in place of one card) and no button of the basic turn is called Swap. A Revealed card that is swapped away stays face up in its new hand.
 
 The table sees who used which ability and on whom, never which card positions.

@@ -8,7 +8,6 @@ import type { LowFourAction, LowFourPlayerView } from "../games/low-four/types";
 import { TurnStart } from "./TurnStart";
 import { KnockConfirm } from "./KnockConfirm";
 import { HeldCard } from "./HeldCard";
-import { Replace } from "./Replace";
 import { Exchange } from "./Exchange";
 import { Settle } from "./Settle";
 import { AbilityTurn } from "./AbilityTurn";
@@ -33,40 +32,30 @@ export function Turn(props: {
 }) {
   const { view, legalActions, act, notice, players } = props;
 
-  // True once the player has pressed Swap on a drawn card. Client-only and never sent.
-  // No effect resets it. That relies on the parent showing this component only to the
-  // player whose turn it is: it is then unmounted every time the turn passes, and the
-  // player's next turn starts with `choosing` false.
-  const [choosing, setChoosing] = useState(false);
-
   // True once the player has pressed Knock and not yet confirmed or backed out. Client-only
-  // and never sent, and reset the same way as `choosing`: by this component being unmounted.
+  // and never sent. No effect resets it. That relies on the parent showing this component only to
+  // the player whose turn it is: it is then unmounted every time the turn passes, and the
+  // player's next turn starts with it false.
   const [confirmingKnock, setConfirmingKnock] = useState(false);
 
-  // True once the player has pressed Exchange on a held card. Client-only and never sent, and
-  // reset the same way as `choosing`.
+  // True once the player has pressed Exchange on a drawn card. Client-only and never sent, and
+  // reset the same way as `confirmingKnock`.
   const [exchanging, setExchanging] = useState(false);
 
   const held = view.held;
 
-  // Each flag only means something at one point of the turn: `choosing` and `exchanging` while a card is held,
+  // Each flag only means something at one point of the turn: `exchanging` while a card is held,
   // `confirmingKnock` while none is. Where they do not belong they are cleared, in case a page
   // frozen in the background handled several views at once and this component was never
   // unmounted between two turns of the same player.
-  if (held === null && choosing) setChoosing(false);
   if (held === null && exchanging) setExchanging(false);
   if (held !== null && confirmingKnock) setConfirmingKnock(false);
 
   // Each screen sits in a `Settle` wrapper with its own key, so whenever the screen
   // changes React unmounts the old wrapper with its screen and mounts a new one: the new
-  // screen starts fresh and its `SETTLE_MS` start again. A card can only be taken on
-  // `TurnStart`, so while this component stays mounted `TurnStart` or `HeldCard` always
-  // comes between two showings of `Replace`; a refresh or a lost connection unmounts
-  // this component and every screen with it. Either way `Replace` always starts with no
-  // card marked. That is what keeps "a single stray tap can never swap a card" true. It
-  // is also why the two `Replace` returns may share the key "pick": one never follows
-  // the other directly, so the shared key never carries a wrapper or a marked card over
-  // from one to the other.
+  // screen starts fresh and its `SETTLE_MS` start again. The exchange always starts with no
+  // card marked, and a card is sent only by the Exchange button after marking, so a single
+  // stray tap can never swap a card.
 
   // Using a card ability: its own screens, until the ability ends and the turn passes.
   if (view.usingAbility !== null) {
@@ -102,31 +91,18 @@ export function Turn(props: {
     );
   }
 
-  // The exchange: its own two screens, whichever pile the card came from. Back returns to the screen before.
+  // A card taken from the discard pile must be exchanged (one card is a plain swap), so there is no way back.
+  if (held.from === "discard") {
+    return <Exchange view={view} held={held} legalActions={legalActions} act={act} />;
+  }
+
+  // A card from the draw pile: Exchange or Discard first (or its ability), then the exchange with a Back button.
   if (exchanging) {
     return <Exchange view={view} held={held} legalActions={legalActions} act={act} onBack={() => setExchanging(false)} />;
   }
-
-  // A card taken from the discard pile must be swapped in or exchanged, so there is no way back.
-  if (held.from === "discard") {
-    return (
-      <Settle key="pick">
-        <Replace view={view} held={held} legalActions={legalActions} act={act} onExchange={() => setExchanging(true)} />
-      </Settle>
-    );
-  }
-
-  // A card from the draw pile: Swap, Exchange or Discard first, then the picker with a Back button.
-  if (choosing) {
-    return (
-      <Settle key="pick">
-        <Replace view={view} held={held} legalActions={legalActions} act={act} onBack={() => setChoosing(false)} />
-      </Settle>
-    );
-  }
   return (
     <Settle key="held">
-      <HeldCard view={view} held={held} legalActions={legalActions} act={act} onSwap={() => setChoosing(true)} onExchange={() => setExchanging(true)} />
+      <HeldCard view={view} held={held} legalActions={legalActions} act={act} onExchange={() => setExchanging(true)} />
     </Settle>
   );
 }
