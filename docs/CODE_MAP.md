@@ -103,7 +103,7 @@ Start at **`index.ts`**: it assembles the pieces below into one `GameModule`.
 | `lobby.ts` | Create or resume a room, join, rejoin, remove a seat, disconnects. |
 | `rooms.ts` | The in-memory store: rooms, seats, tokens, names. |
 | `connections.ts` | Which socket belongs to which room and role; sending typed messages. |
-| `play.ts` | **The generic game loop**: start a game, apply an action, send each client its own view, announce the end. Knows no specific game. |
+| `play.ts` | **The generic game loop**: start a game, apply an action, send each client its own view, announce the end, and take the room back to the lobby (`changePlayers`). Knows no specific game. |
 | `games.ts` | **The registry** of games. The only place the server names Low Four. |
 | `errors.ts` | Turns an error code into the message a client receives. |
 | `address.ts`, `port.ts`, `config.ts`, `equal.ts` | The Wi-Fi address for the QR code, the port (`PORT` variable), seat limits, deep equality. |

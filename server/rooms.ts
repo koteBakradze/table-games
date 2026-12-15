@@ -113,6 +113,11 @@ export function markStarted(room: Room): void {
   room.started = true;
 }
 
+/** Takes a room back to the lobby after its game: the seats stay, and seats can be joined and removed again. */
+export function backToLobby(room: Room): void {
+  room.started = false;
+}
+
 /** Builds the public lobby. `connectedSeats` says which seats currently have a live socket. */
 export function toLobby(room: Room, joinUrl: string, connectedSeats: ReadonlySet<Seat>): Lobby {
   // Built field by field so a player's token can never leak into the lobby.

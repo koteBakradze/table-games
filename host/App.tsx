@@ -43,6 +43,7 @@ export function App() {
           result={connection.result}
           players={connection.lobby.players}
           onPlayAgain={connection.start}
+          onChangePlayers={connection.changePlayers}
         />
       )}
     </>

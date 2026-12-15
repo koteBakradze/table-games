@@ -121,6 +121,12 @@ export function useControllerSocket<PlayerView = unknown, Action = unknown>(): C
           break;
         case "lobby":
           setLobby(message.lobby);
+          // Back in the lobby after "Change players": the finished game's view goes, and the phone waits in its seat.
+          if (!message.lobby.started) {
+            setView(null);
+            setLegalActions([]);
+            setResult(null);
+          }
           break;
         case "playerView":
           setView(() => message.view);

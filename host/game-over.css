@@ -35,7 +35,16 @@
 }
 
 /* The Play again button: the Start button's look, a little smaller. */
-.start-button.play-again-button {
+.start-button.play-again-button,
+.start-button.change-players-button {
   font-size: 1.2rem;
   padding: 0.4em 1.5em;
+}
+
+/* Play again and Change players side by side; they wrap on a narrow window. */
+.game-over-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.8rem;
 }

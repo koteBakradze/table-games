@@ -40,6 +40,10 @@ export type Lobby = {
   players: LobbyPlayer[];
   minPlayers: number;
   maxPlayers: number;
+  /**
+   * False while the room is in the lobby: before the first start, and again after `changePlayers`.
+   * True from a start until the next `changePlayers`, including between games.
+   */
   started: boolean;
 };
 
@@ -48,14 +52,15 @@ export type ErrorCode =
   | "roomNotFound"
   | "roomFull"
   /**
-   * A token the room does not know tried to `join` after the first start, or `start` was sent
-   * while a game is in progress (its result is still null). `start` after game over is accepted.
+   * A token the room does not know tried to `join` while a game is in progress (the room is not
+   * in the lobby), or `start` was sent while a game was in progress (its result is still null).
+   * `start` after game over is accepted.
    */
   | "gameAlreadyStarted"
   /** Only for `rejoin` with a token the room does not know. */
   | "notSeated"
   | "notEnoughPlayers"
-  /** `start` before the first game while a seated phone is not connected. Remove its seat or wait for it. */
+  /** `start` in the lobby (before the first game, or after `changePlayers`) while a seated phone is not connected. Remove its seat or wait for it. */
   | "playerAway"
   | "unknownGame"
   /**
@@ -82,21 +87,36 @@ export type ClientMessage =
    * host -> server: the host pressed start once enough players are seated. Also accepted again
    * once the running game's result is non-null: it sets up a new game with the players currently
    * seated. Refused with `gameAlreadyStarted` while a game is in progress. The lobby's `started`
-   * stays true from the first start onwards, including between games.
+   * stays true from the first start onwards, including between games, until `changePlayers`.
    */
   | { type: "start" }
   /**
    * host -> server: remove the player in this seat from the lobby, for a phone that cannot
-   * rejoin or a player who left. Accepted only before the first start (after it:
-   * `gameAlreadyStarted`); an empty seat is `notAllowed`. The seats after it move up by one so
-   * seats stay 0, 1, 2...; each moved phone gets a new `joined` with its new seat, and the
-   * removed phone gets a `notSeated` error. Every host and phone then gets the new lobby.
+   * rejoin or a player who left. Accepted only while the room is in the lobby (before the first
+   * start, or after `changePlayers`; during a game: `gameAlreadyStarted`). An empty seat is
+   * `notAllowed`. The seats after it move up by one so seats stay 0, 1, 2...; each moved phone
+   * gets a new `joined` with its new seat, and the removed phone gets a `notSeated` error. Every
+   * host and phone then gets the new lobby.
    */
   | { type: "removeSeat"; seat: Seat }
   /**
+   * host -> server: the big screen's "Change players", offered on the game-over screen only
+   * (phones have no such button). Takes the room back to the lobby, with the same room code, the
+   * same join URL and QR code, and every seated player keeps its seat. The finished game is
+   * dropped: the server sends a `lobby` with `started: false` to the host and every phone, and no
+   * `hostView`, `playerView` or `gameOver` for it. Until `start` the room is a lobby again: a new
+   * phone can join (it takes the next free seat, at the end), a seat can be removed, and `start`
+   * begins a new game with every total at 0.
+   * Refused with `notAllowed` unless the room's game is over (its result is non-null), so also
+   * when no game has been started yet, and when a phone sends it.
+   * A phone that reconnects afterwards is seated again in its seat and gets only the lobby.
+   * This message is part of the protocol from issue #13 ("Change players between games").
+   */
+  | { type: "changePlayers" }
+  /**
    * phone -> server: a player asks for a seat.
-   * A token the room does not know takes the next free seat, and is only accepted before the
-   * first start (otherwise `gameAlreadyStarted`, or `roomFull` when no seat is free).
+   * A token the room does not know takes the next free seat, and is only accepted while the room
+   * is in the lobby (otherwise `gameAlreadyStarted`, or `roomFull` when no seat is free).
    * A token the room already knows is treated exactly like `rejoin` at any time, before or
    * after the start; before the start the given name replaces the old one, after the start the
    * name is ignored.
@@ -114,8 +134,8 @@ export type ClientMessage =
 export type ServerMessage<HostView = unknown, PlayerView = unknown, Action = unknown> =
   /**
    * server -> the host and every phone attached to the room: sent whenever the lobby changes: a
-   * room is created or resumed, a player joins, rejoins, renames, connects or disconnects, or
-   * the game starts.
+   * room is created or resumed, a player joins, rejoins, renames, connects or disconnects, the
+   * game starts, or `changePlayers` takes the room back to the lobby.
    */
   | { type: "lobby"; lobby: Lobby }
   // server -> one phone: after its join or rejoin succeeds

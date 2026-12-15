@@ -5,7 +5,7 @@
 
 import type { ClientMessageOf, RoomCode, ServerMessage } from "../shared/messages";
 import type { AnyGameModule, Seat } from "../shared/game";
-import { getRoom, markStarted, type Room } from "./rooms";
+import { backToLobby, getRoom, markStarted, type Room } from "./rooms";
 import { connectedSeats, send, sendToHosts, sendToRoom, sendToSeat, type ClientSocket } from "./connections";
 import { getGame } from "./games";
 import { sendError } from "./errors";
@@ -55,6 +55,20 @@ function inProgress(room: Room): boolean {
   return game !== undefined && game.module.result(game.state) === null;
 }
 
+/** Takes the room back to the lobby with the same seats, once its game is over. See `changePlayers` in shared/messages.ts. */
+export function handleChangePlayers(ws: ClientSocket): void {
+  const attachment = ws.data.attachment;
+  if (attachment === null || attachment.role !== "host") return sendError(ws, "notAllowed");
+  const room = getRoom(attachment.roomCode);
+  if (room === undefined) return sendError(ws, "roomNotFound");
+  const game = running.get(room.code);
+  if (game === undefined || game.module.result(game.state) === null) return sendError(ws, "notAllowed");
+  // Dropping the finished game means a phone that reconnects gets no old view or result.
+  running.delete(room.code);
+  backToLobby(room);
+  broadcastLobby(room);
+}
+
 /**
  * Host pressed Start, or Play again once the game is over: sets up a new game for the players
  * currently seated, replacing a finished one. Refused while a game is in progress.
@@ -69,7 +83,8 @@ export function handleStart(ws: ClientSocket): void {
   if (module === undefined) return sendError(ws, "unknownGame");
   const playerCount = room.players.length;
   if (playerCount < module.minPlayers) return sendError(ws, "notEnoughPlayers");
-  // Before the first start, an away seat would never press Done; between games it can be left to rejoin.
+  // Before the first start, or in the lobby again after changePlayers, an away seat would never press Done.
+  // Between games it can be left to rejoin.
   if (!room.started && connectedSeats(room.code).size < playerCount) return sendError(ws, "playerAway");
   if (playerCount > module.maxPlayers) return sendError(ws, "notAllowed");
 
