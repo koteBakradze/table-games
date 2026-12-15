@@ -48,8 +48,10 @@ export type LowFourPlayerState = {
 /**
  * How a round ended, shown in the reveal. "knock": the last final turn after a knock. "drawPileEmpty":
  * the turn that took the last card of the draw pile ended. "kamikaze": `seat` held exactly two 12s and
- * two 13s at the reveal, which set every round score (it wins over the other two). "tooManyCards": a
- * wrong pick left `seat` with more than `MAX_HAND` cards, so the round ended at once and only that seat scored.
+ * two 13s at the reveal, which set every round score (it is announced instead of "knock" or
+ * "drawPileEmpty"). "tooManyCards": a wrong pick left `seat` with more than `MAX_HAND` cards, so the round
+ * ended at once and only that seat scored; a kamikaze elsewhere does not count then (the owner's words:
+ * "only that player scores").
  */
 export type LowFourRoundEnd =
   | { type: "knock" }

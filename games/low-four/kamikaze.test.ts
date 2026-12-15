@@ -43,6 +43,16 @@ describe("a kamikaze hand", () => {
     expect(points(three)).toEqual([38, 4]);
   });
 
+  test("counts in a round ended by the draw pile running out, and for the knocker", () => {
+    const start = { ...holding([[1, 1, 1, 1], [13, 12, 13, 12]], 0, 0, "draw", null, [], [7]), held: null };
+    const pileEnd = lowFour.apply(lowFour.apply(start, 0, { type: "draw" }, rng), 0, { type: "discard" }, rng);
+    expect(lowFour.hostView(pileEnd).roundEnd).toEqual({ type: "kamikaze", seat: 1 });
+    expect(points(pileEnd)).toEqual([50, 0]);
+    const knocker = revealOf([[1, 1, 1, 1], [13, 12, 13, 12]], 1);
+    expect(points(knocker)).toEqual([50, 0]);
+    expect(lowFour.hostView(knocker).roundScores?.[1]?.doubled).toBe(false);
+  });
+
   test("made by a SWAP in the last final turn counts", () => {
     // Seat 1 has the last final turn, draws an 11 and swaps its 1 for seat 0's 13.
     const state = holding([[13, 2, 2, 2], [12, 12, 13, 1]], 11, 1, "draw", 0);

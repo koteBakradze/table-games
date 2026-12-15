@@ -33,7 +33,7 @@ describe("more than 6 cards", () => {
     }
   });
 
-  test("ends the round in the final turns too, with no knock penalty and no kamikaze for anyone else", () => {
+  test("ends the round in the final turns too: only that player scores, even with a kamikaze hand elsewhere", () => {
     const next = exchange(holding([SIX, [12, 12, 13, 13], [9, 9, 9, 9]], 9, 0, "draw", 1), [0, 1]);
     expect(lowFour.hostView(next).roundScores?.map((score) => score.points)).toEqual([30, 0, 0]);
   });
@@ -50,7 +50,7 @@ describe("more than 6 cards", () => {
     expect(lowFour.hostView(next).turn).toBe(1);
   });
 
-  test("so nobody who can act has more than 6 cards: 213 exchanges at most", () => {
+  test("a 6-card hand, the biggest one that can act, is offered 213 exchanges", () => {
     const state = holding([SIX, [1, 1, 1, 1]], 9);
     // 15 pairs x 5 places, 20 triples x 4, 15 quadruples x 3, 6 fives x 2 and 1 six of a kind x 1.
     expect(lowFour.legalActions(state, 0).filter((action) => action.type === "exchange")).toHaveLength(213);

@@ -23,7 +23,8 @@ function EmptyPile() {
  * Once the game is over (a total above 100) the final reveal names the winner or winners, lists everyone
  * from first place to last, and offers Play again.
  * The only card values it ever shows are the top of the discard pile, a held card taken from the
- * discard pile, cards turned face up by a wrong exchange and, in the reveal, the hands.
+ * discard pile, cards lying face up in a hand (a wrong exchange, or a card put in from the discard
+ * pile) and, in the reveal, the hands.
  */
 export function Table(props: {
   /** The public table view from the server. */

@@ -4,7 +4,8 @@ import { describe, expect, test } from "bun:test";
 import type { Rng } from "../../shared/game";
 import { lowFour } from "./index";
 import type { LowFourState } from "./types";
-import { seededRng } from "./test-helpers";
+import { MAX_HAND } from "./deck";
+import { cardsInPlay, seededRng } from "./test-helpers";
 
 /** Far more moves than any game of random play needs; reaching it means the game never ended. */
 const MAX_MOVES = 20000;
@@ -51,6 +52,9 @@ function playRandomGame(playerCount: number, seed: number): { state: LowFourStat
     const plain = legal.filter((action) => action.type !== "exchange");
     state = lowFour.apply(state, seat, pick(rng() < EXCHANGE_SHARE ? legal : plain, rng), rng);
     const host = lowFour.hostView(state);
+    // All 52 cards stay in play, and while play goes on no hand is past the limit.
+    expect(cardsInPlay(state)).toBe(52);
+    if (host.phase !== "reveal") expect(Math.max(...host.players.map((player) => player.cardCount))).toBeLessThanOrEqual(MAX_HAND);
     if (!wasReveal && host.phase === "reveal") reveals.push(host.round);
   }
   return { state, reveals };
