@@ -9,7 +9,7 @@ export const LIMIT = 100;
 /** A total of exactly `LIMIT` after a round drops to this, once per player per game. */
 export const DROP_TO = 50;
 
-/** What a knocker's sum is multiplied by unless it is the lowest sum (a tie counts as lowest). */
+/** What a knocker's sum is multiplied by unless it is the lowest sum (a tie counts as lowest, and scores 0). */
 export const KNOCK_PENALTY = 2;
 
 /** What every other player scores in a round someone ends with a kamikaze hand. */
@@ -37,8 +37,8 @@ export function kamikazeSeat(hands: readonly (readonly LowFourCard[])[]): Seat |
 /**
  * Each seat's round score, indexed by seat. With a kamikaze hand on the table, that seat scores 0 and
  * every other seat `KAMIKAZE_POINTS`, nothing else counting. Otherwise each seat scores the sum of its
- * hand, and the knocker's sum is multiplied by `KNOCK_PENALTY`, and flagged as doubled, unless no other
- * sum is lower (a tie counts as lowest).
+ * hand, except the knocker: a knocker with the lowest sum (a tie counts as lowest) scores 0, and a
+ * knocker beaten by someone has the sum multiplied by `KNOCK_PENALTY` and flagged as doubled.
  */
 export function scoreRound(hands: readonly (readonly LowFourCard[])[], knocker: Seat | null): LowFourRoundScore[] {
   const kamikaze = kamikazeSeat(hands);
@@ -47,7 +47,7 @@ export function scoreRound(hands: readonly (readonly LowFourCard[])[], knocker: 
   return sums.map((points, seat) => {
     if (seat !== knocker) return plain(points);
     const lowest = sums.every((other) => points <= other);
-    return lowest ? plain(points) : { points: points * KNOCK_PENALTY, doubled: true, dropped: false };
+    return lowest ? plain(0) : { points: points * KNOCK_PENALTY, doubled: true, dropped: false };
   });
 }
 

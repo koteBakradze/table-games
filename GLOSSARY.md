@@ -50,7 +50,7 @@ _Avoid_: Showdown, round end screen
 ### Low Four: scoring
 
 **Round score**:
-The points one player gets for one round: the sum of the card values in their hand (four cards, or fewer or more after exchanges), doubled for a knocker who does not have the lowest sum (a tie counts as lowest). A Kamikaze replaces all of it; in a round ended by the hand limit only that player scores and everyone else scores 0. Lower is better.
+The points one player gets for one round: the sum of the card values in their hand (four cards, or fewer or more after exchanges), 0 for a knocker who has the lowest sum (a tie counts as lowest), doubled for a knocker who does not. A Kamikaze replaces all of it; in a round ended by the hand limit only that player scores and everyone else scores 0. Lower is better.
 
 **Kamikaze**:
 A hand of exactly two 12s and two 13s and no other card at the reveal, whoever knocked. Its holder scores 0 for the round and every other player 50, with no knock doubling.

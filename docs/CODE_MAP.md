@@ -77,7 +77,7 @@ Start at **`index.ts`**: it assembles the pieces below into one `GameModule`.
 | File | Logic |
 |------|-------|
 | `round-end.ts` | Knocking, passing the turn, the final turns, and entering the reveal (adds round scores to totals) after a knock, an empty draw pile or a hand past the limit; records `roundEnd`. |
-| `scoring.ts` | Round scores, the knock penalty (a tie counts as lowest), **Kamikaze**, the **100-point limit** and the one-time **drop from exactly 100 to 50** (`addRound`). |
+| `scoring.ts` | Round scores, the knock penalty (a lowest knocker, a tie counts as lowest, scores 0; a beaten knocker is doubled), **Kamikaze**, the **100-point limit** and the one-time **drop from exactly 100 to 50** (`addRound`). |
 | `next-round.ts` | Moving from a reveal to the next deal; carries totals over and picks the start player (lowest round score). |
 | `result.ts` | Is the game over (a total above 100)? Who won? |
 | `ranking.ts` | The final order, lowest total first, highest last. |

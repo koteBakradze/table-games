@@ -37,10 +37,10 @@ describe("a kamikaze hand", () => {
 
   test("counts only with exactly those four cards and nothing else", () => {
     const five = revealOf([[12, 12, 13, 13, 0], [1, 1, 1, 1]], 1);
-    expect(points(five)).toEqual([50, 4]);
+    expect(points(five)).toEqual([50, 0]);
     expect(lowFour.hostView(five).roundEnd).toEqual({ type: "knock" });
     const three = revealOf([[12, 13, 13], [1, 1, 1, 1]], 1);
-    expect(points(three)).toEqual([38, 4]);
+    expect(points(three)).toEqual([38, 0]);
   });
 
   test("counts in a round ended by the draw pile running out, and for the knocker", () => {
