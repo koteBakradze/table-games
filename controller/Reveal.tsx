@@ -1,6 +1,7 @@
 // The phone screen for the reveal: the round is over and the player's own hand lies face up.
 // After the last round it is also the end of the game and says who won.
 
+import { useState } from "react";
 import type { LowFourAction, LowFourPlayerView } from "../games/low-four/types";
 import { Card } from "./Card";
 import { handCardsClass } from "./pickGrid";
@@ -31,6 +32,10 @@ export function Reveal(props: {
   const place = view.ranking === null ? null : view.ranking.indexOf(view.seat) + 1;
   const round = view.roundScore;
   const canMoveOn = legalActions.some((action) => action.type === "nextRound");
+  // The view the press was made on. Once a press is made the button is replaced by a note, until the view
+  // changes (the next round's deal, or any new view): a second press from this phone is never sent.
+  const [pressedOn, setPressedOn] = useState<LowFourPlayerView | null>(null);
+  const starting = pressedOn !== null && pressedOn === view;
 
   // The hand is one row of four, as during play, so the button fits under it on a short phone.
   return (
@@ -61,9 +66,22 @@ export function Reveal(props: {
         </p>
       )}
       {canMoveOn ? (
-        <button className="reveal-next" type="button" onClick={() => act({ type: "nextRound" })}>
-          Next round
-        </button>
+        starting ? (
+          <p className="reveal-starting" role="status">
+            Starting the next round…
+          </p>
+        ) : (
+          <button
+            className="reveal-next"
+            type="button"
+            onClick={() => {
+              setPressedOn(view);
+              act({ type: "nextRound" });
+            }}
+          >
+            Next round
+          </button>
+        )
       ) : null}
     </main>
   );

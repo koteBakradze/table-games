@@ -21,6 +21,12 @@ function HandStatus(props: { view: LowFourHostView; hand: LowFourPublicPlayer })
   );
 }
 
+/** The row of cards of one hand: smaller cards from five on, the smallest from seven, so a big hand fits the screen. */
+function handCardsClass(count: number): string {
+  if (count > 6) return "table-hand-cards table-hand-lots";
+  return count > 4 ? "table-hand-cards table-hand-many" : "table-hand-cards";
+}
+
 /**
  * Every player's hand on the big screen, with the turn player outlined and the knocker marked.
  * The cards are face down, except cards lying face up (a wrong exchange, a card from the discard pile) and, in the reveal, when
@@ -42,10 +48,10 @@ export function Hands(props: {
         return (
           <div key={hand.seat} className={view.turn === hand.seat ? "table-hand table-hand-turn" : "table-hand"}>
             <h2 className="table-hand-name">
-              {nameOf(players, hand.seat)}
-              {away ? " (away)" : null}
+              <span className="table-hand-label">{nameOf(players, hand.seat)}</span>
+              {away ? <span className="table-hand-away">(away)</span> : null}
             </h2>
-            <div className={hand.cardCount > 4 ? "table-hand-cards table-hand-many" : "table-hand-cards"}>
+            <div className={handCardsClass(hand.cardCount)}>
               {faces === undefined
                 ? hand.shown.map((face, index) => <Card key={index} face={face} />)
                 : faces.map((face, index) => <Card key={index} face={face} />)}

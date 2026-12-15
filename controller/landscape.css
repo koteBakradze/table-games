@@ -1,0 +1,108 @@
+/* Phone held sideways: a short, wide screen (landscape, 500px tall or less). The game stays on screen.
+   Cards are sized by the height of the screen, not its width, and the page scrolls only if it must.
+   The bundler does not keep the order of the stylesheets, so every rule here is scoped under `main`
+   (the root of each screen) to win on specificity, never on order. */
+
+@media (orientation: landscape) and (max-height: 500px) {
+  main.join,
+  main.peek,
+  main.hand {
+    justify-content: flex-start;
+    min-height: 0;
+    gap: 0.4rem;
+    max-width: 40rem;
+    padding-top: calc(0.4rem + env(safe-area-inset-top));
+    padding-bottom: calc(0.3rem + env(safe-area-inset-bottom));
+  }
+
+  main .peek-title,
+  main .turn-title {
+    font-size: 1.1rem;
+  }
+
+  main .hand-message {
+    font-size: 1.1rem;
+  }
+
+  main .hand-message-turn {
+    font-size: 1.4rem;
+  }
+
+  /* The held card (small, from the discard pile) and the card the player holds. */
+  main .turn-held-small {
+    width: calc(16vh * 0.75);
+  }
+
+  main .turn-held-small .card {
+    height: 16vh;
+  }
+
+  main .turn-held-card,
+  main .turn-held-extra-row .turn-held-card {
+    width: calc(30vh * 0.75);
+    min-width: 0;
+    height: 30vh;
+  }
+
+  /* Small cards in a row: the height decides the width, so the row fits the screen. */
+  main .hand-cards > .card {
+    width: calc(22vh * 0.75);
+    height: 22vh;
+  }
+
+  main .hand-cards.hand-cards-many > .card {
+    width: calc(18vh * 0.75);
+    height: 18vh;
+  }
+
+  /* Cards to peek at, and the cards to pick from: explicit tracks, so the columns hold their width. */
+  main .peek-cards {
+    grid-template-columns: repeat(2, calc(26vh * 0.75));
+    justify-content: center;
+    gap: 0.4rem;
+    width: auto;
+  }
+
+  main .peek-cards > .card {
+    width: calc(26vh * 0.75);
+    height: 26vh;
+  }
+
+  main .turn-pick {
+    grid-template-columns: repeat(2, calc(24vh * 0.75));
+    justify-content: center;
+    gap: 0.4rem;
+    width: auto;
+  }
+
+  main .turn-pick.turn-pick-many {
+    grid-template-columns: repeat(3, calc(24vh * 0.75));
+  }
+
+  main .turn-pick.turn-pick-lots {
+    grid-template-columns: repeat(4, calc(20vh * 0.75));
+  }
+
+  main .turn-pick > .card {
+    width: calc(24vh * 0.75);
+    height: 24vh;
+  }
+
+  main .turn-pick.turn-pick-lots > .card {
+    width: calc(20vh * 0.75);
+    height: 20vh;
+  }
+
+  /* Buttons a little shorter, so the buttons of a screen fit under its cards. */
+  main .turn-button,
+  main .peek-done,
+  main .reveal-next,
+  main .join-button {
+    min-height: 2.6rem;
+  }
+
+  main .peek-done,
+  main .reveal-next {
+    margin-top: 0;
+  }
+}

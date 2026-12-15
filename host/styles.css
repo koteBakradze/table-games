@@ -223,6 +223,7 @@ body {
 }
 
 /* Table: the game in progress */
+/* Tighter than before: the right column (piles, then totals) sets the height on a 1366x657 screen. */
 .table {
   min-height: 100vh;
   display: grid;
@@ -232,8 +233,8 @@ body {
     "status status"
     "hands  piles"
     "hands  scores";
-  gap: 1rem 3rem;
-  padding: 2.25rem 2.5rem 1.25rem;
+  gap: 0.6rem 3rem;
+  padding: 1.25rem 2.5rem 0.75rem;
 }
 
 .table-status {
@@ -265,8 +266,11 @@ body {
   border-color: var(--accent);
 }
 
-/* Zero width plus a full min-width: the name fills the hand but never widens it past its cards. */
+/* Zero width plus a full min-width: the name fills the hand but never widens it past its cards.
+   The label shrinks with an ellipsis; the "(away)" mark never does. */
 .table-hand-name {
+  display: flex;
+  align-items: baseline;
   width: 0;
   min-width: 100%;
   margin: 0 0 0.25rem;
@@ -275,7 +279,18 @@ body {
   line-height: 1.2;
   white-space: nowrap;
   overflow: hidden;
+}
+
+.table-hand-label {
+  min-width: 0;
+  overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.table-hand-away {
+  flex-shrink: 0;
+  margin-left: 0.35em;
+  font-weight: 400;
 }
 
 .table-hand-turn .table-hand-name {
@@ -384,13 +399,13 @@ body {
   grid-area: scores;
   align-self: start;
   width: 14rem;
-  padding: 0.7rem 0.9rem;
+  padding: 0.5rem 0.9rem;
   border: 2px solid var(--line);
   border-radius: 0.6rem;
 }
 
 .scores-title {
-  margin: 0 0 0.4rem;
+  margin: 0 0 0.2rem;
   font-size: 1.2rem;
   line-height: 1.2;
 }
@@ -406,7 +421,7 @@ body {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.3rem 0;
+  padding: 0.2rem 0;
   font-size: 1.15rem;
 }
 
@@ -417,7 +432,7 @@ body {
 /* The final ranking keeps one line per player in the same box: the round score is left out, and the marks are small. */
 .score-row-final {
   gap: 0.35rem;
-  padding: 0.2rem 0;
+  padding: 0.1rem 0;
   font-size: 1.05rem;
 }
 

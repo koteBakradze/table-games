@@ -104,7 +104,8 @@ export function Table(props: {
           <h2 className="pile-title">Discard</h2>
           {view.discardTop !== null ? <Card face={view.discardTop} /> : <EmptyPile />}
         </div>
-        <div className="pile pile-held">
+        {/* Kept in place during the first peek, so the piles do not move when play starts. */}
+        <div className={peeking ? "pile pile-held pile-held-hidden" : "pile pile-held"} aria-hidden={peeking}>
           <h2 className="pile-title">Held</h2>
           {view.heldFace !== null ? (
             <Card face={view.heldFace} />
