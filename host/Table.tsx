@@ -4,6 +4,7 @@ import type { LowFourHostView } from "../games/low-four/types";
 import { Card } from "./Card";
 import { Hands } from "./Hands";
 import { MoveLine } from "./MoveLine";
+import { roundEndWords } from "./roundEndWords";
 import { Scores } from "./Scores";
 import type { ScoreRow } from "./Scores";
 import { nameOf } from "./names";
@@ -80,7 +81,7 @@ export function Table(props: {
             ) : null}
           </div>
         )}
-        <MoveLine move={view.lastMove} players={players} />
+        <MoveLine move={view.lastMove} players={players} instead={roundEndWords(view, players)} />
       </header>
 
       <section className="table-piles table-piles-three" aria-label="Piles">

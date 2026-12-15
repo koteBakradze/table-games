@@ -6,7 +6,21 @@
  */
 
 import { faceOf } from "./deck";
-import type { LowFourCardFace, LowFourPlayerState, LowFourRoundScore, LowFourState } from "./types";
+import type { LowFourCardFace, LowFourPlayerState, LowFourRoundEnd, LowFourRoundScore, LowFourState } from "./types";
+
+/** How the round ended, rebuilt field by field (a seat at most, never a card), or null outside the reveal. */
+export function roundEndOf(state: LowFourState): LowFourRoundEnd | null {
+  const end = state.roundEnd;
+  if (state.phase !== "reveal" || end === null) return null;
+  switch (end.type) {
+    case "knock":
+    case "drawPileEmpty":
+      return { type: end.type };
+    case "kamikaze":
+    case "tooManyCards":
+      return { type: end.type, seat: end.seat };
+  }
+}
 
 /** The hands of `seats` face up, in that order, or null outside the reveal. */
 export function revealedHands(state: LowFourState, seats: readonly LowFourPlayerState[]): LowFourCardFace[][] | null {

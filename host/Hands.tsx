@@ -23,7 +23,7 @@ function HandStatus(props: { view: LowFourHostView; hand: LowFourPublicPlayer })
 
 /**
  * Every player's hand on the big screen, with the turn player outlined and the knocker marked.
- * The cards are face down, except cards lying face up after a wrong exchange and, in the reveal, when
+ * The cards are face down, except cards lying face up (a wrong exchange, a card from the discard pile) and, in the reveal, when
  * the view holds every hand and they are all shown face up. It shows a card value only when the view holds one.
  */
 export function Hands(props: {

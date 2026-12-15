@@ -15,7 +15,7 @@
 import type { Seat } from "../../shared/game";
 import { PEEK_COUNT, faceOf } from "./deck";
 import { rankingOf } from "./ranking";
-import { revealedHands, roundScores } from "./reveal-view";
+import { revealedHands, roundEndOf, roundScores } from "./reveal-view";
 import { abilityFor } from "./ability-view";
 import { heldFaceOf, publicMove, publicPlayers } from "./public-view";
 import type { LowFourCardFace, LowFourHeldFace, LowFourHostView, LowFourPlayerView, LowFourSlot, LowFourState } from "./types";
@@ -66,6 +66,7 @@ export function playerView(state: LowFourState, seat: Seat): LowFourPlayerView {
     discardTop: discardTopOf(state),
     revealedHand: revealedHands(state, [player])?.[0] ?? null,
     roundScore: roundScores(state, [player])?.[0] ?? null,
+    roundEnd: roundEndOf(state),
     players: publicPlayers(state),
     held: heldFor(state, seat),
     heldFace: heldFaceOf(state),
@@ -86,6 +87,7 @@ export function hostView(state: LowFourState): LowFourHostView {
     players: publicPlayers(state),
     revealedHands: revealedHands(state, state.players),
     roundScores: roundScores(state, state.players),
+    roundEnd: roundEndOf(state),
     holding: state.phase === "playing" && state.held !== null ? state.held.from : null,
     heldFace: heldFaceOf(state),
     lastMove: state.lastMove === null ? null : publicMove(state.lastMove),

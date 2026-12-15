@@ -28,7 +28,8 @@ export type LowFourPlayerState = {
   hand: LowFourCard[];
   /**
    * Parallel to `hand`, same length: true where that card lies face up for the whole table. A card
-   * turns face up when it is wrongly picked in an exchange, and stays so until the next deal. The
+   * turns face up when it is wrongly picked in an exchange or put into the hand after being taken from
+   * the discard pile, and stays so until the next deal. The
    * flag belongs to the card: it moves with it (the SWAP ability) and leaves with it.
    */
   revealed: boolean[];
@@ -43,6 +44,18 @@ export type LowFourPlayerState = {
   /** True once this player's total has dropped from exactly 100 to 50, which happens once per player per game. */
   droppedFrom100: boolean;
 };
+
+/**
+ * How a round ended, shown in the reveal. "knock": the last final turn after a knock. "drawPileEmpty":
+ * the turn that took the last card of the draw pile ended. "kamikaze": `seat` held exactly two 12s and
+ * two 13s at the reveal, which set every round score (it wins over the other two). "tooManyCards": a
+ * wrong pick left `seat` with more than `MAX_HAND` cards, so the round ended at once and only that seat scored.
+ */
+export type LowFourRoundEnd =
+  | { type: "knock" }
+  | { type: "drawPileEmpty" }
+  | { type: "kamikaze"; seat: Seat }
+  | { type: "tooManyCards"; seat: Seat };
 
 /**
  * One player's round score: the points, whether the knock penalty doubled them, and whether the
@@ -73,10 +86,17 @@ export type LowFourState = {
   discardPile: LowFourCard[];
   /** Who takes the first turn once the peek ends, then whose turn it is. Views show it as null unless the phase is "playing". */
   turn: Seat;
-  /** The round being played, counted from 1. Round n's first turn belongs to seat (n - 1) modulo the player count. */
+  /**
+   * Who took the first turn of this round: seat 0 in round 1, then the seat with the lowest round
+   * score of the round before (on a tie, the tied seat closest after the previous starter, round the table).
+   */
+  starter: Seat;
+  /** The round being played, counted from 1. */
   round: number;
   /** The player who knocked this round, or null while nobody has. Kept through the reveal. */
   knocker: Seat | null;
+  /** How the round ended; null until the reveal. */
+  roundEnd: LowFourRoundEnd | null;
   /**
    * The card the turn player (`turn`) has taken this turn and not yet swapped in or discarded;
    * null while they hold nothing. Always null during the first peek and the reveal. While held, the card is in

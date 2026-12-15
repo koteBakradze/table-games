@@ -37,8 +37,7 @@ function withPlayer(state: LowFourState, seat: Seat, player: LowFourPlayerState)
 /**
  * Returns the state after `seat` takes `action`. Throws if the action is not legal for that seat right now.
  *
- * `rng` is used only to shuffle the discards under the top one into a new draw pile when the draw pile runs out,
- * and to shuffle the full deck for the next round's deal.
+ * `rng` is used only to shuffle the full deck for the next round's deal.
  */
 export function apply(state: LowFourState, seat: Seat, action: LowFourAction, rng: Rng): LowFourState {
   if (!legalActions(state, seat).some((legal) => sameAction(legal, action))) {
@@ -57,7 +56,7 @@ export function apply(state: LowFourState, seat: Seat, action: LowFourAction, rn
       return next.players.every((p) => p.donePeeking) ? { ...next, phase: "playing" } : next;
     }
     case "draw":
-      return drawCard(state, rng);
+      return drawCard(state);
     case "takeDiscard":
       return takeDiscard(state);
     case "swap":

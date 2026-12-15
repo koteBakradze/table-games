@@ -28,7 +28,7 @@ function takeTop(pile: LowFourCard[]): LowFourCard {
 
 /**
  * The starting state for `playerCount` players, seated 0 to `playerCount - 1`:
- * round 1 dealt as `dealRound` describes, every total 0, so seat 0 (the first
+ * round 1 dealt as `dealRound` describes, every total 0, and seat 0 (the first
  * seat) takes the first turn.
  *
  * Throws if `playerCount` is not an integer from `MIN_PLAYERS` to `MAX_PLAYERS`.
@@ -37,7 +37,7 @@ export function setup(playerCount: number, rng: Rng): LowFourState {
   if (!Number.isInteger(playerCount) || playerCount < MIN_PLAYERS || playerCount > MAX_PLAYERS) {
     throw new Error(BAD_PLAYER_COUNT);
   }
-  return dealRound(1, new Array<number>(playerCount).fill(0), rng);
+  return dealRound(1, new Array<number>(playerCount).fill(0), rng, [], 0);
 }
 
 /**
@@ -48,17 +48,19 @@ export function setup(playerCount: number, rng: Rng): LowFourState {
  * card at a time, round the table, so a hand's position order is the order its cards were
  * dealt. The next card starts the discard pile and the rest is the draw pile.
  *
- * The round starts in the "peeking" phase. Seat (round - 1) modulo the player count takes the
- * first turn; views show the turn as null until the peek ends. Nobody holds a card, no move has
- * been made, nobody has knocked and nobody has a round score: `held`, `lastMove`, `knocker` and
- * every `roundScore` start as null. Every card starts face down (`revealed` all false).
+ * The round starts in the "peeking" phase. `starter` takes the first turn; views show the turn as
+ * null until the peek ends. Nobody holds a card, no move has been made, nobody has knocked and
+ * nobody has a round score: `held`, `lastMove`, `knocker`, `roundEnd` and every `roundScore` start
+ * as null. Every card starts face down (`revealed` all false).
  */
 export function dealRound(
   round: number,
   totals: readonly number[],
   rng: Rng,
   /** Seats that have already had their one drop from exactly 100 to 50; none unless given. */
-  dropped: readonly boolean[] = [],
+  dropped: readonly boolean[],
+  /** The seat that takes the first turn. */
+  starter: number,
 ): LowFourState {
   // `shuffle` returns a new array that this function owns, so taking cards from it is safe.
   const drawPile = shuffle(buildDeck(), rng);
@@ -83,7 +85,18 @@ export function dealRound(
   }
 
   const discardPile: LowFourCard[] = [takeTop(drawPile)];
-  const turn = (round - 1) % players.length;
-
-  return { phase: "peeking", players, drawPile, discardPile, turn, round, knocker: null, held: null, usingAbility: null, lastMove: null };
+  return {
+    phase: "peeking",
+    players,
+    drawPile,
+    discardPile,
+    turn: starter,
+    starter,
+    round,
+    knocker: null,
+    roundEnd: null,
+    held: null,
+    usingAbility: null,
+    lastMove: null,
+  };
 }

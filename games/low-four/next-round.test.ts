@@ -4,7 +4,7 @@
 import { describe, expect, test } from "bun:test";
 import { lowFour } from "./index";
 import type { LowFourState } from "./types";
-import { afterPeek, cardsInPlay, countFaces, finishPeek, firstReveal, knockToReveal, seededRng, takeTurn } from "./test-helpers";
+import { afterPeek, cardsInPlay, countFaces, finishPeek, firstReveal, knockToReveal, seededRng, takeTurn, turnSeat } from "./test-helpers";
 
 const NEXT = { type: "nextRound" } as const;
 
@@ -88,7 +88,7 @@ describe("the new round", () => {
     }
   });
 
-  test("the last move, the knocker, the held card and the round scores are cleared", () => {
+  test("the last move, the knocker, the held card, the round end and the round scores are cleared", () => {
     const rng = seededRng(8);
     const reveal = firstReveal(2, rng);
     expect(lowFour.hostView(reveal).lastMove).not.toBeNull();
@@ -100,14 +100,16 @@ describe("the new round", () => {
     expect(host.knocker).toBeNull();
     expect(host.holding).toBeNull();
     expect(host.roundScores).toBeNull();
+    expect(host.roundEnd).toBeNull();
     for (const seat of [0, 1]) {
       const view = lowFour.playerView(next, seat);
       expect(view.knocker).toBeNull();
       expect(view.held).toBeNull();
       expect(view.roundScore).toBeNull();
     }
-    // The new round starts with no move and nobody knocked, so any seat may knock again.
-    expect(lowFour.legalActions(finishPeek(next, rng), 1)).toContainEqual({ type: "knock" });
+    // The new round starts with no move and nobody knocked, so its first player may knock again.
+    const playing = finishPeek(next, rng);
+    expect(lowFour.legalActions(playing, turnSeat(playing))).toContainEqual({ type: "knock" });
   });
 
   test("the totals are kept, and add up over two rounds", () => {

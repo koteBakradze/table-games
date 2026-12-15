@@ -21,7 +21,9 @@ function wordsFor(move: LowFourMove, players: LobbyPlayer[]): string {
     case "exchanged":
       return `${name} exchanged ${move.count} cards for ${move.from === "draw" ? "the drawn card" : "the discard"}`;
     case "mismatched":
-      return `${name} picked cards that do not match`;
+      return move.penaltyCard
+        ? `${name} picked cards that do not match and took a penalty card`
+        : `${name} picked cards that do not match`;
     case "knocked":
       return `${name} knocked`;
     case "usedAbility":
@@ -50,8 +52,10 @@ export function MoveLine(props: {
   move: LowFourMove | null;
   /** The lobby's players, used only for names. */
   players: LobbyPlayer[];
+  /** Words to show instead of the move (how the round ended, in the reveal), or null. */
+  instead?: string | null;
 }) {
-  const text = props.move === null ? "\u00a0" : wordsFor(props.move, props.players);
+  const text = props.instead ?? (props.move === null ? "\u00a0" : wordsFor(props.move, props.players));
   return (
     <p className="table-move" role="status">
       {text}

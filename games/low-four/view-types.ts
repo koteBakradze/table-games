@@ -10,7 +10,7 @@
 
 import type { Seat } from "../../shared/game";
 import type { LowFourMove, LowFourPile } from "./action-types";
-import type { LowFourAbility, LowFourCard, LowFourPhase, LowFourRoundScore } from "./state-types";
+import type { LowFourAbility, LowFourCard, LowFourPhase, LowFourRoundEnd, LowFourRoundScore } from "./state-types";
 
 /**
  * A card a client is allowed to see face up. `ability` is null for cards with no ability.
@@ -38,7 +38,8 @@ export type LowFourPublicPlayer = {
   cardCount: number;
   /**
    * The player's cards as the whole table sees them, in position order, `cardCount` long: a face for
-   * a card lying face up (wrongly picked in an exchange, until the next deal), null for a face-down card.
+   * a card lying face up (wrongly picked in an exchange, or taken from the discard pile, until the next
+   * deal), null for a face-down card.
    */
   shown: LowFourSlot[];
   /** True once the player pressed Done in the first peek. */
@@ -71,6 +72,8 @@ export type LowFourHostView = {
   revealedHands: LowFourCardFace[][] | null;
   /** Every player's round score, indexed by seat. Present in the reveal only; null in every other phase. */
   roundScores: LowFourRoundScore[] | null;
+  /** How the round ended (knock, empty draw pile, kamikaze, too many cards). Present in the reveal only. Holds no card value. */
+  roundEnd: LowFourRoundEnd | null;
   /**
    * Which pile the turn player's held card came from, or null while they hold nothing. A card taken
    * from the draw pile is never shown here; one from the discard pile is, in `heldFace`.
@@ -122,6 +125,8 @@ export type LowFourPlayerView = {
   revealedHand: LowFourCardFace[] | null;
   /** This player's OWN round score. Present in the reveal only; null in every other phase. Other round scores are on the big screen. */
   roundScore: LowFourRoundScore | null;
+  /** How the round ended, the same for everyone. Present in the reveal only. Holds no card value. */
+  roundEnd: LowFourRoundEnd | null;
   /** Public information about every player, indexed by seat. */
   players: LowFourPublicPlayer[];
   /**

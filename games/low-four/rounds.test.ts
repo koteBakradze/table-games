@@ -1,33 +1,47 @@
 // Round after round: who starts each round, the round counter, and each round's deal,
-// through the assembled Low Four module only.
+// through the assembled Low Four module only. The player with the lowest round score starts the
+// next round; on a tie, the tied player closest to the previous start player, going round the table
+// (as in Cabo).
 
 import { describe, expect, test } from "bun:test";
 import type { Rng } from "../../shared/game";
 import { lowFour } from "./index";
 import type { LowFourState } from "./types";
-import { afterPeek, finishPeek, firstReveal, knockToReveal, seededRng, turnSeat } from "./test-helpers";
+import { afterPeek, finishPeek, firstReveal, holding, knockToReveal, revealOf, seededRng, turnSeat } from "./test-helpers";
 
 const NEXT = { type: "nextRound" } as const;
 
 describe("rounds", () => {
-  /** The seat with the first turn in each of the first `rounds` rounds. */
-  function firstTurns(playerCount: number, rounds: number): number[] {
+  /** The seat with the first turn of the round after `reveal`, once the first peek is over. */
+  function nextStarter(reveal: LowFourState): number {
     const rng = seededRng(12);
-    let state = afterPeek(playerCount, rng);
-    const seats = [turnSeat(state)];
-    for (let round = 2; round <= rounds; round++) {
-      state = finishPeek(lowFour.apply(knockToReveal(state, rng), 0, NEXT, rng), rng);
-      seats.push(turnSeat(state));
-    }
-    return seats;
+    return turnSeat(finishPeek(lowFour.apply(reveal, 0, NEXT, rng), rng));
   }
 
-  test("the first turn passes one seat along each round", () => {
-    expect(firstTurns(3, 3)).toEqual([0, 1, 2]);
+  test("the first seat starts the first round", () => {
+    expect(turnSeat(afterPeek(3, seededRng(12)))).toBe(0);
   });
 
-  test("the first turn wraps round the table", () => {
-    expect(firstTurns(2, 3)).toEqual([0, 1, 0]);
+  test("the lowest round score starts the next round", () => {
+    expect(nextStarter(revealOf([[9, 9, 9, 9], [5, 5, 5, 5], [1, 1, 1, 1]], 0))).toBe(2);
+    expect(nextStarter(revealOf([[9, 9, 9, 9], [1, 1, 1, 1], [5, 5, 5, 5]], 0))).toBe(1);
+  });
+
+  test("on a tie, the tied player closest after the previous start player starts", () => {
+    // Seat 2 started; seats 0 and 3 tie on 4, and seat 3 comes first after seat 2.
+    const hands = [[1, 1, 1, 1], [5, 5, 5, 5], [6, 6, 6, 6], [1, 1, 1, 1]];
+    expect(nextStarter(revealOf(hands, 1, 1, [], [], 2))).toBe(3);
+    // Seat 0 started and is tied itself, so it starts again.
+    expect(nextStarter(revealOf([[1, 1, 1, 1], [5, 5, 5, 5], [1, 1, 1, 1]], 1, 1, [], [], 0))).toBe(0);
+  });
+
+  test("a kamikaze player starts the next round", () => {
+    expect(nextStarter(revealOf([[1, 1, 1, 1], [12, 13, 12, 13]], 0))).toBe(1);
+  });
+
+  test("after a round ended by more than 6 cards, the others tie on 0 and the closest after the start player starts", () => {
+    const over = lowFour.apply(holding([[1, 2, 3, 4, 5, 6], [9, 9, 9, 9], [8, 8, 8, 8]], 9), 0, { type: "exchange", cardIndexes: [0, 1], placeIndex: 0 }, seededRng(1));
+    expect(nextStarter(over)).toBe(1);
   });
 
   test("both views carry the round number", () => {
