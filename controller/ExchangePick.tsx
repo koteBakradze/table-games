@@ -1,24 +1,17 @@
-// The first screen of an exchange on the phone: the held card small and face up, the player's own
-// cards enlarged, any number of them marked, then Exchange to go on to choosing the place.
+// The pick screen of the one Exchange button on the phone: the held card small and face up, the
+// player's own cards enlarged, one or more marked. One card is swapped in at once; two or more go on
+// to choosing the place.
 
 import type { LowFourAction, LowFourHeldFace, LowFourPlayerView } from "../games/low-four/types";
 import { Card } from "./Card";
 import { pickGridClass } from "./pickGrid";
-
-/** True if the server lists an exchange of exactly these positions (with any place). */
-export function canExchangePick(legalActions: LowFourAction[], marked: readonly number[]): boolean {
-  return legalActions.some(
-    (action) =>
-      action.type === "exchange" &&
-      action.cardIndexes.length === marked.length &&
-      action.cardIndexes.every((position, i) => position === marked[i]),
-  );
-}
+import { pickOutcome } from "./exchangeChoice";
 
 /**
- * Choosing which own cards to exchange. Tapping a card only marks or unmarks it on this phone;
- * nothing is sent here, and the screen never says whether the marked cards match: the player has to
- * remember. `marked` is kept in ascending order by the parent. It decides nothing about the rules.
+ * Choosing which own cards to exchange. Tapping a card only marks or unmarks it on this phone, so a
+ * single stray tap sends nothing; the screen never says whether the marked cards match: the player
+ * has to remember. `marked` is kept in ascending order by the parent. It decides nothing about the
+ * rules: Exchange is enabled only when the server lists that swap or exchange.
  */
 export function ExchangePick(props: {
   /** This player's private view; its own face up cards are shown as such. */
@@ -33,10 +26,18 @@ export function ExchangePick(props: {
   onToggle: (cardIndex: number) => void;
   /** Goes on to choosing where the held card goes. Client-only; sends nothing. */
   onNext: () => void;
-  /** Goes back to the screen before. Client-only; sends nothing. */
-  onBack: () => void;
+  /** Sends an action to the server (the plain swap of one marked card). */
+  act: (action: LowFourAction) => void;
+  /** When given, a Back button is shown and goes back to the screen before. Client-only; sends nothing. */
+  onBack?: () => void;
 }) {
-  const { view, held, legalActions, marked, onToggle, onNext, onBack } = props;
+  const { view, held, legalActions, marked, onToggle, onNext, act, onBack } = props;
+  const outcome = pickOutcome(legalActions, marked);
+
+  function press(): void {
+    if (outcome.kind === "swap") act({ type: "swap", cardIndex: outcome.cardIndex });
+    else if (outcome.kind === "place") onNext();
+  }
 
   return (
     <main className="hand turn-replace turn-exchange">
@@ -56,12 +57,14 @@ export function ExchangePick(props: {
           />
         ))}
       </div>
-      <p className="turn-hint">Tap two or more cards</p>
-      <div className="turn-buttons turn-buttons-row">
-        <button type="button" className="turn-button turn-button-quiet" onClick={onBack}>
-          Back
-        </button>
-        <button type="button" className="turn-button" disabled={!canExchangePick(legalActions, marked)} onClick={onNext}>
+      <p className="turn-hint">Tap one card to swap it, or two or more to exchange them</p>
+      <div className={onBack === undefined ? "turn-buttons" : "turn-buttons turn-buttons-row"}>
+        {onBack !== undefined && (
+          <button type="button" className="turn-button turn-button-quiet" onClick={onBack}>
+            Back
+          </button>
+        )}
+        <button type="button" className="turn-button" disabled={outcome.kind === "none"} onClick={press}>
           Exchange
         </button>
       </div>

@@ -134,8 +134,8 @@ Start at **`index.ts`**: it assembles the pieces below into one `GameModule`.
 | `Join.tsx` | Name form and the waiting screen. |
 | `Peek.tsx` | The first peek at two of your cards. |
 | `Hand.tsx`, `TurnStart.tsx` | Your cards, and the start of your turn (Draw / Take / Knock). |
-| `HeldCard.tsx`, `Replace.tsx` | You drew a card: swap it in, exchange, discard it, or use its ability. |
-| `Exchange.tsx`, `ExchangePick.tsx`, `ExchangePlace.tsx`, `pickGrid.ts` | The exchange: mark two or more cards, then tap the place for the held card. `pickGrid.ts` picks the grid class for a hand that has grown or shrunk. |
+| `HeldCard.tsx` | You drew a card: Exchange, discard it, or use its ability. |
+| `Exchange.tsx`, `ExchangePick.tsx`, `ExchangePlace.tsx`, `exchangeChoice.ts`, `pickGrid.ts` | The one Exchange button: mark one or more cards (one is a plain swap, sent at once), for two or more then tap the place for the held card. `exchangeChoice.ts` decides which of the two Exchange does. `pickGrid.ts` picks the grid class for a hand that has grown or shrunk. |
 | `KnockConfirm.tsx` | The second tap that confirms a knock. |
 | `Turn.tsx` | Chooses which of the turn screens above is showing. |
 | `AbilityTurn.tsx`, `CardPicker.tsx`, `PlayerPicker.tsx`, `AbilitySeen.tsx` | The ability screens: pick a card, pick a player, see what you looked at. |
@@ -146,9 +146,9 @@ Start at **`index.ts`**: it assembles the pieces below into one `GameModule`.
 
 ## How one move travels
 
-Example: a player taps **Swap**.
+Example: a player marks one card and taps **Exchange**.
 
-1. `controller/Replace.tsx` sends `{ type: "action", action: { type: "swap", cardIndex: 2 } }` through `controller/socket.ts`.
+1. `controller/ExchangePick.tsx` sends `{ type: "action", action: { type: "swap", cardIndex: 2 } }` through `controller/socket.ts`.
 2. `server/parse.ts` validates the message, `server/route.ts` hands it on, `server/play.ts` receives it.
 3. `play.ts` calls the game's `apply` (`games/low-four/actions.ts`). `apply` checks the action against `rules.ts`, then `turn.ts` performs it.
 4. `play.ts` asks `view.ts` for each phone's view and for the big screen's view, and sends each one only its own.
