@@ -1,40 +1,14 @@
-// The phone's connection to the server: one WebSocket that rejoins with the stored token,
-// lets the player join by name, and exposes the seat, lobby, private view and legal actions.
+// The phone's WebSocket connection to the server: rejoins on reconnect and exposes
+// the connection state as a React hook.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CLOSE_REPLACED, WS_PATH } from "../shared/messages";
 import type { ClientMessage, Lobby, RoomCode, ServerMessage } from "../shared/messages";
 import type { GameResult, Seat } from "../shared/game";
 import { getToken } from "./token";
+export type { ControllerPhase, ControllerConnection } from "./connection";
+import type { ControllerPhase, ControllerConnection } from "./connection";
 
-export type ControllerPhase =
-  | "noRoom" // the page URL has no ?room= code
-  | "connecting" // socket not open yet, or waiting for the answer to the automatic rejoin
-  | "needsName" // the room does not know this phone: show the name form
-  | "seated" // joined or rejoined: `seat` is set
-  | "replaced"; // this seat was opened in another tab; no reconnect
-
-export type ControllerConnection<PlayerView, Action> = {
-  phase: ControllerPhase;
-  /** Room code from the page URL, upper-cased, or null. */
-  roomCode: RoomCode | null;
-  /** This phone's seat, null until seated. */
-  seat: Seat | null;
-  /** Latest lobby, null until one arrives. */
-  lobby: Lobby | null;
-  /** This player's private view of the game, null until the game has started. */
-  view: PlayerView | null;
-  /** What this player may do right now. Empty until a view arrives. */
-  legalActions: Action[];
-  /** The result of the game shown in `view` once it is over; null while it runs. */
-  result: GameResult | null;
-  /** Text of the most recent error from the server, null if none. */
-  error: string | null;
-  /** Asks for a seat under this name. */
-  join: (name: string) => void;
-  /** Sends a game action. */
-  act: (action: Action) => void;
-};
 
 const RECONNECT_DELAY_MS = 1000;
 

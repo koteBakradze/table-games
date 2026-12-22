@@ -25,24 +25,24 @@ export type LowFourPhase = "peeking" | "playing" | "reveal";
 /** Full server-side state of one player. Never sent to any client. */
 export type LowFourPlayerState = {
   /** The player's face-down cards, in position order. */
-  hand: LowFourCard[];
+  readonly hand: readonly LowFourCard[];
   /**
    * Parallel to `hand`, same length: true where that card lies face up for the whole table. A card
    * turns face up when it is wrongly picked in an exchange or put into the hand after being taken from
    * the discard pile, and stays so until the next deal. The
    * flag belongs to the card: it moves with it (the SWAP ability) and leaves with it.
    */
-  revealed: boolean[];
+  readonly revealed: readonly boolean[];
   /** Positions in `hand` this player has chosen to look at during the first peek. At most 2, no repeats. */
-  peeked: number[];
+  readonly peeked: readonly number[];
   /** True once the player pressed Done in the first peek. */
-  donePeeking: boolean;
+  readonly donePeeking: boolean;
   /** The player's total: the sum of their round scores over the game so far. */
-  score: number;
+  readonly score: number;
   /** The player's latest round score, set when the reveal begins; null from the deal until then. */
-  roundScore: LowFourRoundScore | null;
+  readonly roundScore: LowFourRoundScore | null;
   /** True once this player's total has dropped from exactly 100 to 50, which happens once per player per game. */
-  droppedFrom100: boolean;
+  readonly droppedFrom100: boolean;
 };
 
 /**
@@ -79,37 +79,37 @@ export type LowFourHeldCard = { card: LowFourCard; from: LowFourPile };
 
 /** Full server-side state. Never sent to any client. */
 export type LowFourState = {
-  phase: LowFourPhase;
+  readonly phase: LowFourPhase;
   /** Indexed by seat. */
-  players: LowFourPlayerState[];
+  readonly players: readonly LowFourPlayerState[];
   /** Face-down draw pile. The LAST element is the top. */
-  drawPile: LowFourCard[];
+  readonly drawPile: readonly LowFourCard[];
   /** Face-up discard pile. The LAST element is the top. */
-  discardPile: LowFourCard[];
+  readonly discardPile: readonly LowFourCard[];
   /** Who takes the first turn once the peek ends, then whose turn it is. Views show it as null unless the phase is "playing". */
-  turn: Seat;
+  readonly turn: Seat;
   /**
    * Who took the first turn of this round: seat 0 in round 1, then the seat with the lowest round
    * score of the round before (on a tie, the tied seat closest after the previous starter, round the table).
    */
-  starter: Seat;
+  readonly starter: Seat;
   /** The round being played, counted from 1. */
-  round: number;
+  readonly round: number;
   /** The player who knocked this round, or null while nobody has. Kept through the reveal. */
-  knocker: Seat | null;
+  readonly knocker: Seat | null;
   /** How the round ended; null until the reveal. */
-  roundEnd: LowFourRoundEnd | null;
+  readonly roundEnd: LowFourRoundEnd | null;
   /**
    * The card the turn player (`turn`) has taken this turn and not yet swapped in or discarded;
    * null while they hold nothing. Always null during the first peek and the reveal. While held, the card is in
    * neither pile and in no hand.
    */
-  held: LowFourHeldCard | null;
+  readonly held: LowFourHeldCard | null;
   /**
    * The ability the turn player is using, from the discard that used it until the turn passes; null
    * otherwise. While it is set `held` is null and the card that carried the ability is the discard top.
    */
-  usingAbility: LowFourAbilityUse | null;
+  readonly usingAbility: LowFourAbilityUse | null;
   /** The most recent turn move, kept until the next one replaces it. Null until the first move. */
-  lastMove: LowFourMove | null;
+  readonly lastMove: LowFourMove | null;
 };

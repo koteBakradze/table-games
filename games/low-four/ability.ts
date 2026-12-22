@@ -12,7 +12,7 @@ import { endTurn } from "./round-end";
 /** Fixed message on purpose: an error must never carry state or card values. */
 const ILLEGAL = "Illegal action";
 
-function handOf(state: LowFourState, seat: number): number[] {
+function handOf(state: LowFourState, seat: number): readonly number[] {
   const player = state.players[seat];
   if (player === undefined) throw new Error(ILLEGAL);
   return player.hand;
