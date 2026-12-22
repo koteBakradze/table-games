@@ -41,6 +41,11 @@ describe("a card taken from the discard pile", () => {
     expect(lowFour.hostView(state).heldFace).toBeNull();
     expect(lowFour.playerView(state, 1).heldFace).toBeNull();
   });
+
+  test("cannot be discarded: 'discard' is not in the legal actions", () => {
+    const state = act(atStart(), 0, { type: "takeDiscard" });
+    expect(lowFour.legalActions(state, 0).map((a) => a.type)).not.toContain("discard");
+  });
 });
 
 describe("a card drawn from the draw pile", () => {

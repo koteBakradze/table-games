@@ -51,7 +51,7 @@ export function Table(props: {
         ? `${nameOf(players, view.turn)}'s turn`
         : `Final turns: ${nameOf(players, view.turn)}'s turn`;
   const revealWords = result === null ? "Round over" : "Game over";
-  const status = peeking ? "Look at two of your cards" : view.phase === "reveal" ? revealWords : turnWords;
+  const status = peeking ? `Look at ${view.peekCount} of your cards` : view.phase === "reveal" ? revealWords : turnWords;
 
   const rows: ScoreRow[] = view.players.map((hand) => ({
     seat: hand.seat,
@@ -92,7 +92,7 @@ export function Table(props: {
         <MoveLine move={view.lastMove} players={players} instead={roundEndWords(view, players)} />
       </header>
 
-      <section className="table-piles table-piles-three" aria-label="Piles">
+      <section className="table-piles table-piles-three" aria-label="Draw, discard and held">
         <div className="pile pile-draw">
           <h2 className="pile-title">Draw</h2>
           {view.drawCount > 0 ? <Card face={null} /> : <EmptyPile />}

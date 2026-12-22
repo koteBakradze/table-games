@@ -59,6 +59,8 @@ export type LowFourHostView = {
   turn: Seat | null;
   /** The player who knocked this round, from the knock through the reveal; null before a knock. */
   knocker: Seat | null;
+  /** How many cards each player must look at in the first peek (always `PEEK_COUNT`; exposed so the big screen does not import game constants). */
+  peekCount: number;
   /** Number of cards left in the draw pile. */
   drawCount: number;
   /** Top of the discard pile, or null if it is empty. */
@@ -106,6 +108,8 @@ export type LowFourPlayerView = {
    * and has to remember it, and never sees the card it replaced except as `discardTop`.
    */
   hand: LowFourSlot[];
+  /** How many cards this player must look at in total in the first peek (always `PEEK_COUNT`; exposed so the phone does not import game constants). */
+  peekCount: number;
   /** How many more cards this player may look at in the first peek. */
   peeksLeft: number;
   /** True once this player pressed Done in the first peek. Always equal to `players[seat].donePeeking`. */
