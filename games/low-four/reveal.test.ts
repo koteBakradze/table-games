@@ -6,6 +6,20 @@ import { lowFour } from "./index";
 import type { LowFourAction, LowFourCardFace, LowFourState } from "./types";
 import { afterPeek, countFaces, seededRng, takeTurn } from "./test-helpers";
 
+describe("the first peek", () => {
+  for (const count of [2, 3, 4]) {
+    test(`${count} players: only peek/donePeeking actions are legal, never draw/knock/takeDiscard`, () => {
+      const state = lowFour.setup(count, seededRng(count));
+      for (let seat = 0; seat < count; seat++) {
+        const legal = lowFour.legalActions(state, seat).map((a) => a.type);
+        for (const forbidden of ["draw", "takeDiscard", "knock", "swap", "discard", "useAbility", "exchange", "nextRound"]) {
+          expect(legal, `seat ${seat} of ${count}: ${forbidden} should not be legal during peek`).not.toContain(forbidden);
+        }
+      }
+    });
+  }
+});
+
 /** Every seat peeks at cards 1 and 2 and presses Done. Returns the two faces each seat saw. */
 function peekAndRemember(state: LowFourState, rng: Rng): { state: LowFourState; seen: LowFourCardFace[][] } {
   const seen: LowFourCardFace[][] = [];

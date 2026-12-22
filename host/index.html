@@ -10,7 +10,9 @@
     <link rel="stylesheet" href="./lobby.css">
     <link rel="stylesheet" href="./table.css">
     <link rel="stylesheet" href="./scores.css">
-    <!-- turn.css rules that must beat table.css must win by specificity, not source order. -->
+    <!-- styles.css loads first. turn.css rules that must beat table.css must win by specificity,
+         not source order: the Bun dev server sometimes loads them in a different order than the
+         browser does in production. .table-piles.table-piles-three is the existing example. -->
     <link rel="stylesheet" href="./turn.css">
     <link rel="stylesheet" href="./knock.css">
     <link rel="stylesheet" href="./round.css">

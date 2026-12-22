@@ -34,7 +34,7 @@ export function Peek(props: {
 
   return (
     <main className="peek">
-      <h1 className="peek-title">Look at two of your cards</h1>
+      <h1 className="peek-title">Look at {view.peekCount} of your cards</h1>
       <p className="peek-hint" role="status">
         {hintFor(view.peeksLeft)}
       </p>

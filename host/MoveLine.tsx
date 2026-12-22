@@ -12,9 +12,13 @@ function wordsFor(move: LowFourMove, players: LobbyPlayer[]): string {
       return `${name} took the discard`;
     case "swapped": {
       const n = move.cardIndex + 1;
-      return move.from === "draw"
-        ? `${name} swapped card ${n} for the drawn card`
-        : `${name} swapped card ${n} for the discard`;
+      let src: string;
+      switch (move.from) {
+        case "draw": src = "the drawn card"; break;
+        case "discard": src = "the discard"; break;
+        default: { const _exhaustive: never = move.from; return _exhaustive; }
+      }
+      return `${name} swapped card ${n} for ${src}`;
     }
     case "discarded":
       return `${name} discarded the drawn card`;

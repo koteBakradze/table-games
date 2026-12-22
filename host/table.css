@@ -15,7 +15,6 @@
 }
 
 .table-status {
-  grid-area: status;
   margin: 0;
   font-size: 1.8rem;
   line-height: 1.2;
@@ -121,8 +120,9 @@
   color: var(--muted);
 }
 
-/* One box for a card and for the outline of an empty pile. */
+/* One box for a card, the held-card placeholder and the outline of an empty pile. */
 .card,
+.held-none,
 .pile-empty {
   flex-shrink: 0;
   width: 3.8rem;
