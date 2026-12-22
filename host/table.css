@@ -1,0 +1,173 @@
+/* Host table: the game in progress, card and pile boxes. */
+/* Table: the game in progress */
+/* Tighter than before: the right column (piles, then totals) sets the height on a 1366x657 screen. */
+.table {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto auto 1fr;
+  grid-template-areas:
+    "status status"
+    "hands  piles"
+    "hands  scores";
+  gap: 0.6rem 3rem;
+  padding: 1.25rem 2.5rem 0.75rem;
+}
+
+.table-status {
+  grid-area: status;
+  margin: 0;
+  font-size: 1.8rem;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* Two hands per row: two players make one row, three or four make two. */
+.table-hands {
+  grid-area: hands;
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 1rem 2.5rem;
+  place-content: center;
+}
+
+/* The border is always there, so marking the turn moves nothing. */
+.table-hand {
+  padding: 0.4rem 0.5rem;
+  border: 0.125rem solid transparent;
+  border-radius: 0.6rem;
+}
+
+.table-hand-turn {
+  border-color: var(--accent);
+}
+
+/* Zero width plus a full min-width: the name fills the hand but never widens it past its cards.
+   The label shrinks with an ellipsis; the "(away)" mark never does. */
+.table-hand-name {
+  display: flex;
+  align-items: baseline;
+  width: 0;
+  min-width: 100%;
+  margin: 0 0 0.25rem;
+  padding-bottom: 0.15rem; /* keeps descenders inside the clipped box */
+  font-size: 1.25rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.table-hand-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.table-hand-away {
+  flex-shrink: 0;
+  margin-left: 0.35em;
+  font-weight: 400;
+}
+
+.table-hand-turn .table-hand-name {
+  color: var(--accent);
+}
+
+.table-hand-cards {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.table-hand-status {
+  margin: 0.3rem 0 0;
+  font-size: 0.95rem;
+  line-height: 1.2;
+  color: var(--muted);
+}
+
+.table-hand-ready {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.table-piles {
+  grid-area: piles;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1.5rem;
+}
+
+.pile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.pile-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--muted);
+}
+
+.pile-count {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.2;
+  color: var(--muted);
+}
+
+/* One box for a card and for the outline of an empty pile. */
+.card,
+.pile-empty {
+  flex-shrink: 0;
+  width: 3.8rem;
+  height: 5.4rem;
+  border-radius: 0.45rem;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.card-up {
+  background: var(--card-face);
+  color: var(--card-ink);
+}
+
+.card-value {
+  font-size: 2.4rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.card-ability {
+  margin-top: 0.2rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+/* A face-down card has no children: the back is stripes inside a face-coloured border. */
+.card-down {
+  border: 0.25rem solid var(--card-face);
+  background: repeating-linear-gradient(
+    45deg,
+    var(--card-back) 0,
+    var(--card-back) 0.3rem,
+    var(--card-back-line) 0.3rem,
+    var(--card-back-line) 0.5rem
+  );
+}
+
+.pile-empty {
+  border: 2px dashed var(--muted);
+}

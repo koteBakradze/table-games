@@ -65,24 +65,27 @@ export function dealRound(
   // `shuffle` returns a new array that this function owns, so taking cards from it is safe.
   const drawPile = shuffle(buildDeck(), rng);
 
+  // Build each player's hand and revealed arrays as local mutable arrays first, then assign.
+  // `LowFourPlayerState` has readonly arrays; building in a loop with push() is cleaner this way.
+  const handsArr: LowFourCard[][] = totals.map(() => []);
+  const revealedsArr: boolean[][] = totals.map(() => []);
+  for (let position = 0; position < HAND_SIZE; position++) {
+    for (let seat = 0; seat < totals.length; seat++) {
+      handsArr[seat]!.push(takeTop(drawPile));
+      revealedsArr[seat]!.push(false);
+    }
+  }
+
   // Every player gets its own fresh `hand` and `peeked` arrays.
   const players: LowFourPlayerState[] = totals.map((score, seat) => ({
-    hand: [],
-    revealed: [],
+    hand: handsArr[seat]!,
+    revealed: revealedsArr[seat]!,
     peeked: [],
     donePeeking: false,
     score,
     roundScore: null,
     droppedFrom100: dropped[seat] ?? false,
   }));
-
-  // Each pass appends one card to every hand in seat order, so pass N fills position N.
-  for (let position = 0; position < HAND_SIZE; position++) {
-    for (const player of players) {
-      player.hand.push(takeTop(drawPile));
-      player.revealed.push(false);
-    }
-  }
 
   const discardPile: LowFourCard[] = [takeTop(drawPile)];
   return {

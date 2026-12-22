@@ -1,0 +1,168 @@
+/* Host scores column and final ranking. */
+
+
+.scores {
+  grid-area: scores;
+  align-self: start;
+  width: 14rem;
+  padding: 0.5rem 0.9rem;
+  border: 2px solid var(--line);
+  border-radius: 0.6rem;
+}
+
+.scores-title {
+  margin: 0 0 0.2rem;
+  font-size: 1.2rem;
+  line-height: 1.2;
+}
+
+.score-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Name, then the turn badge when present, then the value at the right. */
+.score-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.2rem 0;
+  font-size: 1.15rem;
+}
+
+.score-row:not(:first-child) {
+  border-top: 2px solid var(--line);
+}
+
+/* The final ranking keeps one line per player in the same box: the round score is left out, and the marks are small. */
+.score-row-final {
+  gap: 0.35rem;
+  padding: 0.1rem 0;
+  font-size: 1.05rem;
+}
+
+.score-row-final .score-round {
+  display: none;
+}
+
+.score-row-final .score-winner,
+.score-row-final .score-loser {
+  margin-left: 0;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+}
+
+.score-name {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.score-row-turn .score-name {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.score-turn {
+  flex-shrink: 0;
+  padding: 0.1em 0.5em;
+  border-radius: 0.3em;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* The round score in the reveal, before the total. */
+.score-round {
+  flex-shrink: 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The doubled mark on a knocker's round score. */
+.score-doubled {
+  margin-left: 0.3em;
+  padding: 0 0.3em;
+  border-radius: 0.3em;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.score-value {
+  flex-shrink: 0;
+  min-width: 2em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* Four players side by side need about 1077px, because the font stops shrinking at 18px.
+   Narrower screens get one column in the order status, piles, hands, scores. */
+@media (max-width: 1100px) {
+  .table {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    grid-template-areas:
+      "status"
+      "piles"
+      "hands"
+      "scores";
+    align-content: start;
+    padding: 2.25rem 1rem 1.25rem;
+  }
+
+  .table-hands {
+    grid-template-columns: max-content;
+  }
+
+  .scores {
+    width: auto;
+  }
+}
+
+.seat-remove {
+  float: right;
+  margin-left: 0.75em;
+  padding: 0.1em 0.6em;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 400;
+  color: var(--muted);
+  background: none;
+  border: 2px solid var(--line);
+  border-radius: 0.4rem;
+  cursor: pointer;
+}
+
+.seat-remove:hover,
+.seat-remove:focus-visible {
+  color: var(--warn);
+  border-color: var(--warn);
+}
+
+.score-dropped {
+  margin-left: 0.4em;
+  font-size: 0.85em;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.score-place {
+  margin-right: 0.4em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.score-loser {
+  margin-left: 0.5em;
+  font-size: 0.85em;
+  font-weight: 700;
+  color: var(--warn);
+}
