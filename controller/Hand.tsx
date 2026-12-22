@@ -11,7 +11,7 @@ import { handCardsClass } from "./pickGrid";
 function describeWait(view: LowFourPlayerView, players: LobbyPlayer[]): { text: string; yourTurn: boolean } {
   const { phase, seat, turn } = view;
   if (phase === "peeking") return { text: "Waiting for the others", yourTurn: false };
-  if (turn === seat) return { text: "Your turn", yourTurn: true };
+  // `Hand` is shown only when it is NOT this player's turn; App.tsx shows `Turn` then.
   if (turn !== null) return { text: `Waiting for ${nameOf(players, turn)}`, yourTurn: false };
   return { text: "Waiting", yourTurn: false };
 }
